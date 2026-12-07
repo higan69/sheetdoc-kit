@@ -186,6 +186,51 @@ table.sheet th{background:var(--th-bg);font-weight:800}
 .evt-month{font-size:16px}
 @media (max-width:560px){.evt-row{flex-direction:column;gap:3px}.evt-date{min-width:0}}
 
+/* ===== 街フェス向け ===== */
+/* 複数会場タイムテーブル */
+.fest-daytabs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.fest-daytab{padding:9px 20px;border-radius:999px;border:1.5px solid var(--accent);background:none;color:var(--accent);font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
+.fest-daytab.active{background:var(--accent);color:var(--accent-ink)}
+.fest-daypanel[hidden]{display:none}
+.fest-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
+.fest-tab{padding:8px 18px;border-radius:999px;border:1.5px solid var(--accent);background:none;color:var(--accent);font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.fest-tab.active{background:var(--accent);color:var(--accent-ink)}
+.tab-live{background:#b91c1c;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:7px;vertical-align:1px}
+.tab-live[hidden]{display:none}
+.fest-panel[hidden]{display:none}
+.fest-row{display:flex;gap:14px;padding:11px 8px;border-bottom:1px solid var(--line);align-items:baseline}
+.fest-row:last-child{border-bottom:0}
+.fest-row.now{background:var(--today-bg);border-radius:6px}
+.fest-time{font-weight:800;font-size:15px;min-width:8.4em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fest-act{font-weight:900;font-size:17px;line-height:1.45}
+.fest-note{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.55}
+.now-badge{background:#b91c1c;color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:2px}
+.now-badge[hidden]{display:none}
+.fest-row .evt-link-btn{margin-top:6px;padding:5px 14px;font-size:13px}
+@media (max-width:560px){.fest-row{flex-direction:column;gap:2px}.fest-time{min-width:0}}
+/* 出演者紹介カード */
+.artist-card{display:flex;gap:16px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.artist-card:last-child{border-bottom:0}
+.artist-photo{width:120px;height:120px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.artist-name{font-size:18px;font-weight:900;line-height:1.4}
+.artist-catch{color:var(--accent);font-weight:800;font-size:13px;margin-top:1px}
+.artist-profile{font-size:14px;color:var(--muted);margin-top:4px;white-space:pre-wrap;line-height:1.7}
+.artist-stage{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.artist-chip{font-size:12px;font-weight:700;border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:1px 10px}
+.artist-link{margin-top:9px;padding:5px 14px;font-size:13px}
+@media (max-width:560px){.artist-card{flex-direction:column}.artist-photo{width:100%;height:180px}}
+.prog-card{display:flex;gap:16px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.prog-card:last-child{border-bottom:0}
+.prog-photo{width:120px;height:120px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.prog-name{font-size:18px;font-weight:900;line-height:1.4}
+.prog-catch{color:var(--accent);font-weight:800;font-size:13px;margin-top:1px}
+.prog-profile{font-size:14px;color:var(--muted);margin-top:4px;white-space:pre-wrap;line-height:1.7}
+.prog-slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.prog-chip{font-size:12px;font-weight:700;border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:1px 10px}
+.prog-link{margin-top:9px;padding:5px 14px;font-size:13px}
+@media (max-width:560px){.prog-card{flex-direction:column}.prog-photo{width:100%;height:180px}}
+
+
 /* ニュース */
 .news-item{display:flex;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
 .news-item:last-child{border-bottom:0}
@@ -260,17 +305,20 @@ const CONFIG = {
     ] },
     { type: 'sheet-links', title: 'sheet-links｜リンク（シート版）', url: 'demo:sheet:links' },
     { type: 'sheet-events', title: 'sheet-events｜イベント日程', url: 'demo:sheet:events' },
+    { type: 'sheet-fest', title: 'sheet-fest｜複数会場タイムテーブル', url: 'demo:sheet:fest' },
+    { type: 'sheet-artists', title: 'sheet-artists｜出演者紹介', url: 'demo:sheet:fest' },
     { type: 'hero', image: 'https://picsum.photos/seed/umi-poster/600/900', catch: '消えゆく港町の、最後の夏。', title: '海の匂いのする街', date: '2026/12/19', dateLabel: '2026年12月19日（土）より 沖縄・桜坂劇場ほか全国順次公開' },
     { type: 'youtube', title: 'youtube｜予告編', videoId: 'aqz-KE-bpKQ' },
     { type: 'sheet-screenings', title: 'sheet-screenings｜上映情報', url: 'demo:sheet:screenings' },
     { type: 'sheet-credits', title: 'sheet-credits｜人', url: 'demo:sheet:credits' },
     { type: 'sheet-quotes', title: 'sheet-quotes｜推薦コメント', url: 'demo:sheet:quotes' },
     { type: 'sheet-news', title: 'sheet-news｜お知らせ一覧', url: 'demo:sheet:news' },
-    { type: 'timetable', title: 'timetable｜番組表（拡張例）', url: 'demo:sheet:timetable' }
+    { type: 'timetable', title: 'timetable｜番組表（拡張例）', url: 'demo:sheet:timetable' },
+    { type: 'sheet-programs', title: 'sheet-programs｜番組紹介', url: 'demo:sheet:timetable' }
   ]
 };
 /* ===== 機能一覧ページ専用：デモデータ ===== */
-const DEMO_SHEETS = {"table": "項目,料金,備考\nホールレンタル（1日）,\"30,000円\",要予約\nリハーサル利用（1時間）,\"2,000円\",平日のみ\nPA利用,\"5,000円\",オペレーター付き\n楽器レンタル,\"3,000円\",ドラムセット一式", "list": "年末年始の営業について,12月29日〜1月3日は休業します。\n駐車場のご案内,店舗裏手に3台分あります。満車の際は近隣の有料駐車場をご利用ください。\nスタッフ募集,土日勤務できる方を募集しています。詳しくはお電話で。", "menu": "品目,価格,説明\n島野菜の天ぷら盛り合わせ,880円,糸満産の野菜を中心に5〜6種\nラフテー,980円,三枚肉を黒糖と泡盛でじっくり煮込んだ一品\n海ぶどう,580円,糸満産。ポン酢か三杯酢で\nオリオン生ビール,600円,\n泡盛（水割り・ロック）,500円〜,銘柄はスタッフまで", "hours": "曜日,営業時間,備考\n月,11:00〜19:00,\n火,11:00〜19:00,\n水,定休日,\n木,11:00〜19:00,\n金,11:00〜22:00,夜はライブ営業\n土,10:00〜22:00,\n日,10:00〜18:00,", "gallery": "画像URL,キャプション\nhttps://picsum.photos/seed/sheetdoc-g1/600/450,店内の様子\nhttps://picsum.photos/seed/sheetdoc-g2/600/450,看板メニュー\nhttps://picsum.photos/seed/sheetdoc-g3/600/450,季節の品\nhttps://picsum.photos/seed/sheetdoc-g4/600/450,外観", "map": "住所,備考\n沖縄県糸満市糸満,糸満漁港から徒歩3分（サンプルの住所です）", "links": "ラベル,URL\n電話で問い合わせ,tel:098-000-0000\nメールで問い合わせ,mailto:info@example.com\nInstagram,https://www.instagram.com/\nX（旧Twitter）,https://x.com/", "events": "日付,イベント名,出演者,時間,料金,備考,URL\n2026/11/6,オープンマイク・ナイト,飛び入り歓迎,OPEN 18:00 / START 18:30,\"参加 1,000円＋1ドリンク\",終了分はアーカイブに入ります,\n2026/11/12,島唄ライブ,山田 一郎,OPEN 19:00 / START 19:30,\"2,000円＋1ドリンク\",,\n2026/11/14,レコード鑑賞会,持ち寄り歓迎,14:00〜17:00,\"1,000円（1ドリンク付き）\",各自お気に入りの一枚を,\n2026/11/16,月曜セッション・ナイト,ホストバンド＋参加者,OPEN 18:30 / START 19:00,\"1,500円＋1ドリンク\",本日のライブです（本日バッジの確認）,\n2026/11/19,三線とギターの夕べ,三線：金城 花／ギター：佐藤 健,OPEN 19:00 / START 19:30,\"2,500円＋1ドリンク\",,https://example.com/events/sample\n2026/11/21,チャリティLIVE,地元バンド5組,OPEN 17:00 / START 17:30,投げ銭制,売上は地域活動へ寄付,\n2026/11/23,子ども音楽教室 発表会,教室のみなさん,13:00〜15:00,入場無料,関係者・ご家族向け,\n2026/11/26,ジャズ・カルテット,Blue Note Quartet,OPEN 19:00 / START 19:30,\"3,000円＋1ドリンク\",,\n2026/11/28,レコード市＆ライブ,出店多数,11:00〜19:00,入場無料,掘り出し物あり,\n2026/12/3,朗読と音楽の夜,朗読：屋良 さくら／ピアノ：高良 実,OPEN 19:00 / START 19:30,\"2,000円＋1ドリンク\",,\n2026/12/5,忘年会ライブ,常連バンド総出演,OPEN 18:00 / START 18:30,\"3,000円（飲み放題付き）\",要予約,\n2026/12/10,アコースティック・デュオ,Duo Umibe,OPEN 19:00 / START 19:30,\"2,000円＋1ドリンク\",,\n2026/12/12,クリスマス・マーケット,出店多数,11:00〜18:00,入場無料,,\n2026/12/17,冬の島唄まつり,島唄グループ3組,OPEN 18:30 / START 19:00,\"2,500円＋1ドリンク\",,\n2026/12/19,年末スペシャルライブ,オールスターズ,OPEN 18:00 / START 19:00,\"3,500円＋1ドリンク\",前売り券はリンク先で,https://example.com/events/yearend", "screenings": "日付,劇場,時間,備考,URL\n2026/11/7,桜坂劇場,10:30〜,初日舞台挨拶つき,\n2026/11/13,桜坂劇場,13:00〜,,\n2026/11/16,シアタードーナツ,19:00〜,本日の上映です,\n2026/11/20,桜坂劇場,10:30〜／16:40〜,1日2回上映,https://example.com/film\n2026/11/27,桜坂劇場,13:00〜,トークイベントつき,\n2026/12/4,シネマプラザ,18:30〜,,\n2026/12/11,シアタードーナツ,19:00〜,,\n2026/12/18,桜坂劇場,10:30〜,最終日,", "credits": "名前,肩書き,プロフィール\n金城 海,監督・脚本,糸満市出身。漁港の日常を撮り続けて10年。\n屋良 さくら,主演,舞台を中心に活動。本作が映画初主演。\n佐藤 健,撮影,ドキュメンタリー出身。手持ちカメラが持ち味。\n高良 実,音楽,三線とピアノで劇伴を担当。", "quotes": "コメント,名前・出典\n港町の匂いまで伝わってくる。静かで強い映画だ,映画評論家・山田 太郎\n地元でこそ観てほしい一本,地域紙のコラムより\nラストシーンの鐘の音が忘れられない,試写会アンケートより", "news": "日付,見出し,URL\n2026/10/3,公式サイトを公開しました,\n2026/10/17,試写会のご案内,https://example.com/news/1\n2026/10/28,パンフレットの販売を開始しました,\n2026/11/2,ラジオ番組に出演します,\n2026/11/5,上映劇場が追加になりました,https://example.com/news/2\n2026/11/9,舞台挨拶の日程が決まりました,\n2026/11/12,グッズのオンライン販売を開始,\n2026/11/16,本日より前売り券の販売を開始しました,\n2026/11/20,監督インタビューが掲載されました,https://example.com/news/3\n2026/11/25,年末の上映スケジュールを公開,\n2026/12/1,入場者プレゼントのお知らせ,\n2026/12/8,来年の巡回上映について,", "timetable": "type,曜日,時間,番組名,詳細\nconfig,effective_date,2026年11月〜,,\nschedule,mon,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,mon,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,mon,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,mon,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,tue,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,tue,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,tue,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,tue,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,wed,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,wed,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,wed,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,wed,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,thu,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,thu,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,thu,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,thu,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,fri,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,fri,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,fri,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,fri,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,sat,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,sat,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,sat,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,sat,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,sun,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,sun,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,sun,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,sun,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,sun,10:00〜12:00,日曜スペシャル,週末の特番（日曜のみ）"};
+const DEMO_SHEETS = {"table": "項目,料金,備考\nホールレンタル（1日）,\"30,000円\",要予約\nリハーサル利用（1時間）,\"2,000円\",平日のみ\nPA利用,\"5,000円\",オペレーター付き\n楽器レンタル,\"3,000円\",ドラムセット一式", "list": "年末年始の営業について,12月29日〜1月3日は休業します。\n駐車場のご案内,店舗裏手に3台分あります。満車の際は近隣の有料駐車場をご利用ください。\nスタッフ募集,土日勤務できる方を募集しています。詳しくはお電話で。", "menu": "品目,価格,説明\n島野菜の天ぷら盛り合わせ,880円,糸満産の野菜を中心に5〜6種\nラフテー,980円,三枚肉を黒糖と泡盛でじっくり煮込んだ一品\n海ぶどう,580円,糸満産。ポン酢か三杯酢で\nオリオン生ビール,600円,\n泡盛（水割り・ロック）,500円〜,銘柄はスタッフまで", "hours": "曜日,営業時間,備考\n月,11:00〜19:00,\n火,11:00〜19:00,\n水,定休日,\n木,11:00〜19:00,\n金,11:00〜22:00,夜はライブ営業\n土,10:00〜22:00,\n日,10:00〜18:00,", "gallery": "画像URL,キャプション\nhttps://picsum.photos/seed/sheetdoc-g1/600/450,店内の様子\nhttps://picsum.photos/seed/sheetdoc-g2/600/450,看板メニュー\nhttps://picsum.photos/seed/sheetdoc-g3/600/450,季節の品\nhttps://picsum.photos/seed/sheetdoc-g4/600/450,外観", "map": "住所,備考\n沖縄県糸満市糸満,糸満漁港から徒歩3分（サンプルの住所です）", "links": "ラベル,URL\n電話で問い合わせ,tel:098-000-0000\nメールで問い合わせ,mailto:info@example.com\nInstagram,https://www.instagram.com/\nX（旧Twitter）,https://x.com/", "events": "日付,イベント名,出演者,時間,料金,備考,URL\n2026/11/6,オープンマイク・ナイト,飛び入り歓迎,OPEN 18:00 / START 18:30,\"参加 1,000円＋1ドリンク\",終了分はアーカイブに入ります,\n2026/11/12,島唄ライブ,山田 一郎,OPEN 19:00 / START 19:30,\"2,000円＋1ドリンク\",,\n2026/11/14,レコード鑑賞会,持ち寄り歓迎,14:00〜17:00,\"1,000円（1ドリンク付き）\",各自お気に入りの一枚を,\n2026/11/16,月曜セッション・ナイト,ホストバンド＋参加者,OPEN 18:30 / START 19:00,\"1,500円＋1ドリンク\",本日のライブです（本日バッジの確認）,\n2026/11/19,三線とギターの夕べ,三線：金城 花／ギター：佐藤 健,OPEN 19:00 / START 19:30,\"2,500円＋1ドリンク\",,https://example.com/events/sample\n2026/11/21,チャリティLIVE,地元バンド5組,OPEN 17:00 / START 17:30,投げ銭制,売上は地域活動へ寄付,\n2026/11/23,子ども音楽教室 発表会,教室のみなさん,13:00〜15:00,入場無料,関係者・ご家族向け,\n2026/11/26,ジャズ・カルテット,Blue Note Quartet,OPEN 19:00 / START 19:30,\"3,000円＋1ドリンク\",,\n2026/11/28,レコード市＆ライブ,出店多数,11:00〜19:00,入場無料,掘り出し物あり,\n2026/12/3,朗読と音楽の夜,朗読：屋良 さくら／ピアノ：高良 実,OPEN 19:00 / START 19:30,\"2,000円＋1ドリンク\",,\n2026/12/5,忘年会ライブ,常連バンド総出演,OPEN 18:00 / START 18:30,\"3,000円（飲み放題付き）\",要予約,\n2026/12/10,アコースティック・デュオ,Duo Umibe,OPEN 19:00 / START 19:30,\"2,000円＋1ドリンク\",,\n2026/12/12,クリスマス・マーケット,出店多数,11:00〜18:00,入場無料,,\n2026/12/17,冬の島唄まつり,島唄グループ3組,OPEN 18:30 / START 19:00,\"2,500円＋1ドリンク\",,\n2026/12/19,年末スペシャルライブ,オールスターズ,OPEN 18:00 / START 19:00,\"3,500円＋1ドリンク\",前売り券はリンク先で,https://example.com/events/yearend", "screenings": "日付,劇場,時間,備考,URL\n2026/11/7,桜坂劇場,10:30〜,初日舞台挨拶つき,\n2026/11/13,桜坂劇場,13:00〜,,\n2026/11/16,シアタードーナツ,19:00〜,本日の上映です,\n2026/11/20,桜坂劇場,10:30〜／16:40〜,1日2回上映,https://example.com/film\n2026/11/27,桜坂劇場,13:00〜,トークイベントつき,\n2026/12/4,シネマプラザ,18:30〜,,\n2026/12/11,シアタードーナツ,19:00〜,,\n2026/12/18,桜坂劇場,10:30〜,最終日,", "credits": "名前,肩書き,プロフィール\n金城 海,監督・脚本,糸満市出身。漁港の日常を撮り続けて10年。\n屋良 さくら,主演,舞台を中心に活動。本作が映画初主演。\n佐藤 健,撮影,ドキュメンタリー出身。手持ちカメラが持ち味。\n高良 実,音楽,三線とピアノで劇伴を担当。", "quotes": "コメント,名前・出典\n港町の匂いまで伝わってくる。静かで強い映画だ,映画評論家・山田 太郎\n地元でこそ観てほしい一本,地域紙のコラムより\nラストシーンの鐘の音が忘れられない,試写会アンケートより", "news": "日付,見出し,URL\n2026/10/3,公式サイトを公開しました,\n2026/10/17,試写会のご案内,https://example.com/news/1\n2026/10/28,パンフレットの販売を開始しました,\n2026/11/2,ラジオ番組に出演します,\n2026/11/5,上映劇場が追加になりました,https://example.com/news/2\n2026/11/9,舞台挨拶の日程が決まりました,\n2026/11/12,グッズのオンライン販売を開始,\n2026/11/16,本日より前売り券の販売を開始しました,\n2026/11/20,監督インタビューが掲載されました,https://example.com/news/3\n2026/11/25,年末の上映スケジュールを公開,\n2026/12/1,入場者プレゼントのお知らせ,\n2026/12/8,来年の巡回上映について,", "timetable": "type,曜日,時間,番組名,詳細,写真URL,キャッチ,リンク\nconfig,effective_date,2026年11月〜,,\nschedule,mon,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子,https://picsum.photos/seed/sheetdoc-p1/400/400,朝の情報番組,\nschedule,mon,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,mon,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,mon,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,tue,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,tue,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,tue,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,tue,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,wed,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,wed,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,wed,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,wed,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,thu,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,thu,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,thu,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,thu,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,fri,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,fri,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,fri,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,fri,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,sat,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,sat,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,sat,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,sat,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,sun,06:00〜08:00,おはよう港町,パーソナリティ：屋良 さくら｜天気・漁港の様子\nschedule,sun,12:00〜13:00,昼の憩い,島の話題とお便り紹介\nschedule,sun,17:00〜19:00,夕やけワイド,一日のニュースと島唄\nschedule,sun,21:00〜22:00,Music Box,リクエストと懐かしの歌謡曲\nschedule,sun,10:00〜12:00,日曜スペシャル,週末の特番（日曜のみ）", "fest": "日付,会場,開始,終了,出演者,写真URL,キャッチ,紹介文,備考,リンク\n2026/12/12,港公園ステージ,13:00,13:40,海風バンド,https://picsum.photos/seed/sheetdoc-a1/400/400,港町のロックバンド,地元で結成した4人組です。,オープニング,https://example.com/\n2026/12/12,商店街アーケード,13:30,14:00,山田花子（三線）,https://picsum.photos/seed/sheetdoc-a2/400/400,島唄・三線,糸満市出身の唄者です。,,\n2026/12/12,港公園ステージ,14:00,14:40,ザ・サンプルズ,,,,,\n2026/12/13,公民館ホール,12:00,12:45,糸満ジャズ研究会,,,,"};
 const DEMO_DOCS = {"alert": "<html><head><style>p{margin:0}</style></head><body><div id=\"contents\"><div class=\"doc-content\"><p>【表示確認用】これは alert（緊急バナー）のサンプルです。本番では、緊急時のみドキュメントに文章を書くとこの赤い帯が出ます。</p></div></div></body></html>", "guide": "<html><head><style>p{margin:0 0 10px}.b{font-weight:700}.big{font-size:17px;font-weight:700}</style></head><body><div id=\"contents\"><div class=\"doc-content\"><p class=\"big\">このページについて</p><p>SheetDoc CMS の<b>全ブロックを1ページに並べた確認用ページ</b>です。各ブロックはデモデータで動いているので、表示のされ方をそのまま確かめられます。</p><p>ドキュメント取り込みでは、<span class=\"b\">太字</span>や<a href=\"https://example.com/\">リンク</a>、下のような画像もそのまま表示されます。</p><p><img src=\"https://picsum.photos/seed/sheetdoc-doc/800/450\" alt=\"ドキュメント内画像のサンプル\"></p><p>本番では、この文章の代わりに Google ドキュメントの内容が入ります。書き換えるだけで反映されます。</p></div></div></body></html>"};
 const _sheetdocFetch = window.fetch.bind(window);
 window.fetch = function(url, options) {
@@ -301,24 +349,27 @@ function escapeHtml(s) {
 }
 
 function parseCSV(text) {
-  const lines = text.trim().split(/\r?\n/);
-  return lines.map(line => {
-    const row = [];
-    let insideQuote = false, cell = '';
-    for (let i = 0; i < line.length; i++) {
-      const c = line[i];
-      if (c === '"') {
-        if (insideQuote && line[i+1] === '"') { cell += '"'; i++; }
-        else { insideQuote = !insideQuote; }
-      } else if (c === ',' && !insideQuote) {
-        row.push(cell.trim()); cell = '';
-      } else {
-        cell += c;
-      }
+  // 引用符内のカンマ・改行にも対応する（紹介文など複数行のセルが壊れないように）
+  const src = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [], cell = '', quoted = false;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c === '"') {
+      if (quoted && src[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = !quoted;
+    } else if (c === ',' && !quoted) {
+      row.push(cell.trim()); cell = '';
+    } else if ((c === '\n' || c === '\r') && !quoted) {
+      if (c === '\r' && src[i + 1] === '\n') i++;
+      row.push(cell.trim()); rows.push(row); row = []; cell = '';
+    } else {
+      cell += c;
     }
-    row.push(cell.trim());
-    return row;
-  });
+  }
+  if (cell.length || row.length || src.length) { row.push(cell.trim()); rows.push(row); }
+  while (rows.length && rows[rows.length - 1].every(v => v === '')) rows.pop(); // 末尾の空行を除く
+  return rows;
 }
 
 // ドキュメント側のスタイルシートを、取り込み先ブロックの中だけに効くよう書き換える
@@ -429,13 +480,20 @@ async function renderDoc(block, section, index) {
   section.appendChild(div);
 }
 
+const _sheetRowsCache = {};
 async function fetchSheetRows(block) {
   if (!block.url) throw new Error('URL未設定');
   let url = block.url;
   if (/\/pub$/.test(url)) url += '?output=csv';
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('Sheet取得エラー');
-  return parseCSV(await res.text());
+  // 同じシートを複数ブロックで共用するとき（sheet-fest と sheet-artists 等）は取得を1回にまとめる
+  if (!_sheetRowsCache[url]) {
+    _sheetRowsCache[url] = (async () => {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Sheet取得エラー');
+      return parseCSV(await res.text());
+    })();
+  }
+  return _sheetRowsCache[url];
 }
 
 async function renderSheetTable(block, section) {
@@ -512,7 +570,7 @@ async function renderSheetGallery(block, section) {
 }
 
 async function renderMap(block, section) {
-  let address = block.address, note = block.note;
+  let address = block.address, note = block.note, embed = block.embed;
   if (block.url) {
     try {
       const rows = await fetchSheetRows(block);
@@ -520,7 +578,19 @@ async function renderMap(block, section) {
       rows.forEach(r => { if (r[0]) kv[r[0].trim()] = (r[1] || '').trim(); });
       if (kv['住所']) address = kv['住所'];
       if (kv['備考']) note = kv['備考'];
+      if (kv['埋め込みURL']) embed = kv['埋め込みURL'];
     } catch (e) { /* シートが読めない場合は CONFIG の値で表示する */ }
+  }
+  if (embed) {
+    // 埋め込みURLをそのまま表示する（全会場にピンを打ったGoogleマイマップなど）
+    let openUrl = embed;
+    const mid = String(embed).match(/[?&]mid=([\w-]+)/);
+    if (mid) openUrl = 'https://www.google.com/maps/d/viewer?mid=' + mid[1];
+    section.insertAdjacentHTML('beforeend',
+      '<iframe class="map-frame" loading="lazy" src="' + escapeHtml(embed) + '"></iframe>' +
+      '<div class="map-address"><a href="' + escapeHtml(openUrl) + '" target="_blank" rel="noopener">大きな地図で開く</a></div>' +
+      (note ? '<div class="map-note">' + escapeHtml(note) + '</div>' : ''));
+    return;
   }
   if (!address) throw new Error('住所未設定');
   section.insertAdjacentHTML('beforeend',
@@ -553,16 +623,39 @@ async function renderSheetLinks(block, section) {
 
 /* ===== 映画サイト向けブロック ===== */
 
-// 日付セルの読み取り（2026/12/5、2026-12-05、12/5 に対応。読めなければ null）
+// 日付セルの読み取り（2026/12/5、2026-12-05、12/5、2026年12月5日 に対応。全角数字可。存在しない日付は null）
 function parseDateCell(s) {
   if (!s) return null;
-  const str = String(s);
-  let m = str.match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
-  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
-  m = str.match(/(\d{1,2})[\/\-.](\d{1,2})/);
-  if (m) return new Date(new Date().getFullYear(), +m[1] - 1, +m[2]);
-  return null;
+  const str = String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  let m = str.match(/(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})日?/);
+  let y, mo, d;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else {
+    m = str.match(/(\d{1,2})[\/\-.月](\d{1,2})日?/);
+    if (!m) return null;
+    y = new Date().getFullYear(); mo = +m[1]; d = +m[2];
+  }
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const date = new Date(y, mo - 1, d);
+  if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d) return null; // 2月30日などの存在しない日付を除外
+  return date;
 }
+
+// 時刻セルの読み取り（13:00、13：00、13時、13時30分 に対応。読めなければ null）。戻り値は 0時からの分数
+function parseTimeCell(s) {
+  if (!s) return null;
+  const str = String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  const m = str.match(/(\d{1,2})[:：時](\d{2})?/);
+  if (!m) return null;
+  const h = +m[1], min = m[2] ? +m[2] : 0;
+  if (h > 24 || min > 59 || (h === 24 && min !== 0)) return null;
+  return h * 60 + min;
+}
+
+function fmtTime(min) {
+  return Math.floor(min / 60) + ':' + String(min % 60).padStart(2, '0');
+}
+
 
 function renderHero(block, section) {
   if (!block.image && !block.title) throw new Error('ヒーロー未設定');
@@ -907,6 +1000,200 @@ async function renderTimetable(block, section) {
   show(currentDay);
   setInterval(() => { if (currentDay === todayKey) show(currentDay); }, 60000);
 }
+/* ===== 街フェス向けブロック ===== */
+
+// 複数会場タイムテーブル：日付→会場の順に並べ、当日は「出演中」を1分ごとに判定し直す
+async function renderSheetFest(block, section) {
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['日付', '開催日', '日時'], ['会場', 'ステージ', '場所']]).filter(r => r[4]);
+  if (!rows.length) throw new Error('データなし');
+  // 会場の表示順はシートに最初に登場した順（メイン会場を先に書く想定）
+  const venueRank = {};
+  rows.forEach(r => { const v = (r[1] || '').trim(); if (v && !(v in venueRank)) venueRank[v] = Object.keys(venueRank).length; });
+  const venueOf = r => (r[1] || '').trim();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const W = ['日', '月', '火', '水', '木', '金', '土'];
+  const dateKey = d => d ? d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() : '';
+  const items = rows.map(r => ({ r, d: parseDateCell(r[0]), start: parseTimeCell(r[2]), end: parseTimeCell(r[3]) }));
+  // 開催日ごとにグループ化（日付の読めない行は最後の「日付未定」へ）
+  const groups = [];
+  items.forEach(x => {
+    const k = dateKey(x.d);
+    let g = groups.find(g => g.key === k);
+    if (!g) { g = { key: k, d: x.d, items: [] }; groups.push(g); }
+    g.items.push(x);
+  });
+  groups.sort((a, b) => (a.d ? a.d.getTime() : Infinity) - (b.d ? b.d.getTime() : Infinity));
+  const dayLabel = g => g.d ? (g.d.getMonth() + 1) + '月' + g.d.getDate() + '日（' + W[g.d.getDay()] + '）' : '日付未定';
+  // 出演者カード（sheet-artists）の番号は、シートに最初に登場した順で両ブロック共通
+  const nameIdx = {};
+  rows.forEach(r => { const n = (r[4] || '').trim(); if (n && !(n in nameIdx)) nameIdx[n] = Object.keys(nameIdx).length + 1; });
+  const rowHtml = x => {
+    const timeText = x.start != null ? fmtTime(x.start) + (x.end != null ? '〜' + fmtTime(x.end) : '') : (x.r[2] || '');
+    let url = (x.r[9] || '').trim();
+    if (!/^https?:\/\//.test(url) && !url.startsWith('#')) url = '#artist-' + (nameIdx[(x.r[4] || '').trim()] || 1); // リンクが空なら出演者カードへ
+    const isAnchor = url.startsWith('#');
+    return '<div class="fest-row" data-date="' + dateKey(x.d) + '" data-start="' + (x.start == null ? '' : x.start) + '" data-end="' + (x.end == null ? '' : x.end) + '">' +
+      '<div class="fest-time">' + escapeHtml(timeText) + '</div>' +
+      '<div class="fest-body"><div class="fest-act">' + escapeHtml(x.r[4]) + '<span class="now-badge" hidden>出演中</span></div>' +
+      (x.r[8] ? '<div class="fest-note">' + escapeHtml(x.r[8]) + '</div>' : '') +
+      '<a class="evt-link-btn" href="' + escapeHtml(url) + '"' + (isAnchor ? '' : ' target="_blank" rel="noopener"') + '>詳しく見る</a>' +
+      '</div></div>';
+  };
+  let html = '';
+  if (groups.length > 1) {
+    html += '<div class="fest-daytabs">' + groups.map((g, i) => {
+      const isToday = g.d && g.d.getTime() === today.getTime();
+      return '<button type="button" class="fest-daytab" data-day="' + i + '">' + escapeHtml(dayLabel(g)) + (isToday ? '<span class="h-badge">本日</span>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  groups.forEach(g => {
+    const venues = Object.keys(venueRank).filter(v => g.items.some(x => venueOf(x.r) === v))
+      .sort((a, b) => venueRank[a] - venueRank[b]);
+    if (g.items.some(x => !venueOf(x.r))) venues.push(''); // 会場が空の行は「その他」タブへ
+    const sorted = g.items.slice().sort((a, b) =>
+      (venueRank[venueOf(a.r)] ?? 99) - (venueRank[venueOf(b.r)] ?? 99) ||
+      (a.start == null ? 9999 : a.start) - (b.start == null ? 9999 : b.start));
+    html += '<div class="fest-daypanel" data-date="' + g.key + '" hidden>';
+    html += '<div class="fest-tabs">' + venues.map((v, i) =>
+      '<button type="button" class="fest-tab" data-venue="' + i + '">' + escapeHtml(v === '' ? 'その他' : v) +
+      '<span class="tab-live" hidden>出演中</span></button>').join('') + '</div>';
+    venues.forEach((v, vi) => {
+      html += '<div class="fest-panel" data-venue="' + vi + '" hidden>';
+      sorted.filter(x => venueOf(x.r) === v).forEach(x => { html += rowHtml(x); });
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  section.insertAdjacentHTML('beforeend', html);
+  const dayPanels = [...section.querySelectorAll('.fest-daypanel')];
+  const updateNow = () => {
+    const now = new Date();
+    const key = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    section.querySelectorAll('.fest-row').forEach(row => {
+      const start = row.dataset.start === '' ? null : +row.dataset.start;
+      const end = row.dataset.end === '' ? null : +row.dataset.end;
+      const on = row.dataset.date === key && start != null && nowMin >= start && nowMin < (end != null ? end : start + 60);
+      row.classList.toggle('now', on);
+      const badge = row.querySelector('.now-badge');
+      if (badge) badge.hidden = !on;
+    });
+    dayPanels.forEach(dp => {
+      const tabs = [...dp.querySelectorAll('.fest-tab')];
+      const panels = [...dp.querySelectorAll('.fest-panel')];
+      panels.forEach((p, i) => {
+        const ind = tabs[i] && tabs[i].querySelector('.tab-live');
+        if (ind) ind.hidden = !p.querySelector('.fest-row.now');
+      });
+    });
+  };
+  dayPanels.forEach(dp => {
+    const tabs = [...dp.querySelectorAll('.fest-tab')];
+    const panels = [...dp.querySelectorAll('.fest-panel')];
+    const activate = i => {
+      tabs.forEach((t, j) => t.classList.toggle('active', j === i));
+      panels.forEach((p, j) => { p.hidden = j !== i; });
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => activate(i)));
+    dp._activateVenue = activate;
+  });
+  updateNow();
+  // 初期表示の会場は「出演中」のある会場（番組表が今日の曜日を開くのと同じ考え方）
+  dayPanels.forEach(dp => {
+    const panels = [...dp.querySelectorAll('.fest-panel')];
+    const liveIdx = panels.findIndex(p => p.querySelector('.fest-row.now'));
+    dp._activateVenue(liveIdx >= 0 ? liveIdx : 0);
+  });
+  // 開催日タブ（1日だけの開催ならタブは出さない）
+  const dayTabs = [...section.querySelectorAll('.fest-daytab')];
+  if (dayTabs.length) {
+    const activateDay = i => {
+      dayTabs.forEach((t, j) => t.classList.toggle('active', j === i));
+      dayPanels.forEach((p, j) => { p.hidden = j !== i; });
+    };
+    dayTabs.forEach((t, i) => t.addEventListener('click', () => activateDay(i)));
+    const todayKey = dateKey(new Date());
+    const ti = dayPanels.findIndex(p => p.dataset.date === todayKey);
+    activateDay(ti >= 0 ? ti : 0);
+  } else if (dayPanels.length) {
+    dayPanels[0].hidden = false;
+  }
+  setInterval(updateNow, 60000); // 1分ごとに「出演中」を判定し直す
+}
+
+// 出演者紹介：写真付きカード。タイムテーブルのURL列から #artist-1 のようにリンクできる
+async function renderSheetArtists(block, section) {
+  // sheet-fest と同じシート（日付,会場,開始,終了,出演者,写真URL,キャッチ,紹介文,備考,リンク）を読む。
+  // 出演者ごとに1枚のカードにまとめ、紹介は最初の行のものを使い、出演枠はすべてチップで並べる。
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['日付', '開催日', '日時'], ['会場', 'ステージ', '場所']]).filter(r => r[4]);
+  if (!rows.length) throw new Error('データなし');
+  const W = ['日', '月', '火', '水', '木', '金', '土'];
+  const order = [];
+  const byName = {};
+  rows.forEach(r => {
+    const name = (r[4] || '').trim();
+    if (!byName[name]) { byName[name] = []; order.push(name); }
+    byName[name].push(r);
+  });
+  const first = (rs, i) => { for (const r of rs) { const v = (r[i] || '').trim(); if (v) return v; } return ''; };
+  section.insertAdjacentHTML('beforeend', order.map((name, i) => {
+    const rs = byName[name];
+    const photo = first(rs, 5), catchText = first(rs, 6), profile = first(rs, 7), link = first(rs, 9);
+    const chips = rs.map(r => {
+      const d = parseDateCell(r[0]);
+      const start = parseTimeCell(r[2]), end = parseTimeCell(r[3]);
+      const dateText = d ? (d.getMonth() + 1) + '月' + d.getDate() + '日（' + W[d.getDay()] + '）' : (r[0] || '').trim();
+      const timeText = start != null ? fmtTime(start) + (end != null ? '〜' + fmtTime(end) : '') : (r[2] || '').trim();
+      return '<span class="artist-chip">' + escapeHtml([dateText, (r[1] || '').trim(), timeText].filter(Boolean).join(' ')) + '</span>';
+    }).join('');
+    return '<div class="artist-card" id="artist-' + (i + 1) + '">' +
+      (photo ? '<img class="artist-photo" src="' + escapeHtml(toImageUrl(photo)) + '" alt="' + escapeHtml(name) + '" loading="lazy">' : '') +
+      '<div class="artist-body"><div class="artist-name">' + escapeHtml(name) + '</div>' +
+      (catchText ? '<div class="artist-catch">' + escapeHtml(catchText) + '</div>' : '') +
+      (profile ? '<div class="artist-profile">' + escapeHtml(profile) + '</div>' : '') +
+      '<div class="artist-stage">' + chips + '</div>' +
+      (/^https?:\/\//.test(link) ? '<a class="evt-link-btn artist-link" href="' + escapeHtml(link) + '" target="_blank" rel="noopener">リンク</a>' : '') +
+      '</div></div>';
+  }).join(''));
+}
+
+async function renderSheetPrograms(block, section) {
+  // 番組表（timetable）と同じシートを読む。1行＝1放送枠で、番組ごとに1枚のカードにまとめる。
+  // 列: A type（schedule の行だけ使う）, B 曜日（mon〜sun）, C 時間, D 番組名, E 詳細（紹介文）, F 写真URL, G キャッチ, H リンク
+  const res = await fetch(block.url);
+  if (!res.ok) throw new Error('Sheet取得エラー');
+  const rows = parseCSV(await res.text());
+  const labels = { mon: '月曜', tue: '火曜', wed: '水曜', thu: '木曜', fri: '金曜', sat: '土曜', sun: '日曜' };
+  const dayOrder = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const order = [];
+  const byName = {};
+  rows.forEach(r => {
+    if ((r[0] || '').trim() !== 'schedule') return;
+    const name = (r[3] || '').trim();
+    if (!name) return;
+    if (!byName[name]) { byName[name] = []; order.push(name); }
+    byName[name].push(r);
+  });
+  if (!order.length) throw new Error('データなし');
+  const first = (rs, i) => { for (const r of rs) { const v = (r[i] || '').trim(); if (v) return v; } return ''; };
+  section.insertAdjacentHTML('beforeend', order.map((name, i) => {
+    const rs = byName[name];
+    const profile = first(rs, 4), photo = first(rs, 5), catchText = first(rs, 6), link = first(rs, 7);
+    const chips = rs.slice()
+      .sort((a, b) => dayOrder.indexOf((a[1] || '').trim()) - dayOrder.indexOf((b[1] || '').trim()))
+      .map(r => '<span class="prog-chip">' + escapeHtml((((labels[(r[1] || '').trim()] || (r[1] || '').trim()) + ' ' + (r[2] || '').trim()).trim())) + '</span>').join('');
+    return '<div class="prog-card" id="program-' + (i + 1) + '">' +
+      (photo ? '<img class="prog-photo" src="' + escapeHtml(toImageUrl(photo)) + '" alt="' + escapeHtml(name) + '" loading="lazy">' : '') +
+      '<div class="prog-body"><div class="prog-name">' + escapeHtml(name) + '</div>' +
+      (catchText ? '<div class="prog-catch">' + escapeHtml(catchText) + '</div>' : '') +
+      (profile ? '<div class="prog-profile">' + escapeHtml(profile) + '</div>' : '') +
+      '<div class="prog-slots">' + chips + '</div>' +
+      (/^https?:\/\//.test(link) ? '<a class="evt-link-btn prog-link" href="' + escapeHtml(link) + '" target="_blank" rel="noopener">リンク</a>' : '') +
+      '</div></div>';
+  }).join(''));
+}
 
 const RENDERERS = {
   'timetable': renderTimetable,
@@ -916,7 +1203,8 @@ const RENDERERS = {
   'hero': renderHero, 'youtube': renderYoutube,
   'sheet-screenings': renderSheetScreenings, 'sheet-credits': renderSheetCredits,
   'sheet-quotes': renderSheetQuotes, 'sheet-news': renderSheetNews,
-  'sheet-events': renderSheetEvents
+  'sheet-events': renderSheetEvents,
+  'sheet-fest': renderSheetFest, 'sheet-artists': renderSheetArtists, 'sheet-programs': renderSheetPrograms
 };
 
 async function loadBlocks() {
