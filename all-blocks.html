@@ -500,16 +500,40 @@ async function renderDoc(block, section, index) {
 }
 
 const _sheetRowsCache = {};
+// HTML公開（pubhtml）URLのシートを解析して行×列データにする。
+// CSVと違い、セル内に挿入した写真も画像URLとして取り出せる。
+// 写真のセルは、その画像URL文字列になる（sheet-gallery等でそのまま使える）。
+function parseSheetHtml(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const rows = [];
+  doc.querySelectorAll('tr').forEach(tr => {
+    const cells = [...tr.querySelectorAll('td')].map(td => {
+      const img = td.querySelector('img');
+      return img ? img.src : td.textContent.replace(/\u00a0/g, ' ').trim();
+    });
+    // 先頭は行番号のセルなので落とす
+    if (cells.length && /^\d+$/.test(cells[0])) cells.shift();
+    while (cells.length && cells[cells.length - 1] === '') cells.pop();
+    if (cells.some(c => c !== '')) rows.push(cells);
+  });
+  return rows;
+}
 async function fetchSheetRows(block) {
   if (!block.url) throw new Error('URL未設定');
   let url = block.url;
-  if (/\/pub$/.test(url)) url += '?output=csv';
+  const isHtml = /\/pubhtml(\?|$)/.test(url);
+  if (isHtml) {
+    // 表本体だけを返す取得口に差し替える（gid指定があれば引き継ぐ）
+    const gid = (url.match(/[?&]gid=(\d+)/) || [])[1] || '0';
+    url = url.replace(/\/pubhtml.*$/, '/pubhtml/sheet?headers=false&gid=' + gid);
+  } else if (/\/pub$/.test(url)) url += '?output=csv';
   // 同じシートを複数ブロックで共用するとき（sheet-fest と sheet-artists 等）は取得を1回にまとめる
   if (!_sheetRowsCache[url]) {
     _sheetRowsCache[url] = (async () => {
       const res = await fetch(url);
       if (!res.ok) throw new Error('Sheet取得エラー');
-      return parseCSV(await res.text());
+      const text = await res.text();
+      return isHtml ? parseSheetHtml(text) : parseCSV(text);
     })();
   }
   return _sheetRowsCache[url];
@@ -646,10 +670,18 @@ async function renderSheetGallery(block, section) {
   const rows = dropHeader(await fetchSheetRows(block),
     [['画像URL', 'URL', '画像', '写真'], ['キャプション', '説明', 'タイトル']]).filter(r => r[0]);
   if (!rows.length) throw new Error('データなし');
-  section.insertAdjacentHTML('beforeend', '<div class="gallery">' + rows.map(r =>
-    '<figure><img src="' + escapeHtml(toImageUrl(r[0])) + '" alt="' + escapeHtml(r[1] || '') + '" loading="lazy">' +
-    (r[1] ? '<figcaption>' + escapeHtml(r[1]) + '</figcaption>' : '') + '</figure>'
-  ).join('') + '</div>');
+  section.insertAdjacentHTML('beforeend', '<div class="gallery">' + rows.map(r => {
+    // 写真が1列目でも2列目でもよい（セル内写真はURL文字列になって届く）
+    const isUrl = c => /^https?:\/\//.test(c || '');
+    const img = r.find(isUrl);
+    const cap = r.find(c => c && !isUrl(c)) || '';
+    if (!isUrl(img)) return '';
+    const src = toImageUrl(img);
+    const blob = /sheets-images-rt|googleusercontent/.test(src);
+    return '<figure><img ' + (blob ? 'data-blob-src="' + escapeHtml(src) + '"' : 'src="' + escapeHtml(src) + '"') +
+      ' alt="' + escapeHtml(cap) + '" loading="lazy">' +
+      (cap ? '<figcaption>' + escapeHtml(cap) + '</figcaption>' : '') + '</figure>';
+  }).join('') + '</div>');
 }
 
 async function renderMap(block, section) {
@@ -1308,6 +1340,11 @@ async function loadBlocks() {
     try {
       await RENDERERS[block.type](block, section, i);
       section.querySelector('.loading')?.remove();
+      section.querySelectorAll('img[data-blob-src]').forEach(async img => {
+        try { const r = await fetch(img.dataset.blobSrc);
+          if (r.ok) img.src = URL.createObjectURL(await r.blob());
+        } catch (e) {}
+      });
     } catch (err) {
       console.error('ブロック読み込みエラー:', block.title, err);
       section.remove(); // 取得に失敗したブロックは表示しない
