@@ -1,22 +1,1216 @@
-<style>body{font-family:sans-serif;padding:12px}img{max-width:200px;display:block;margin:6px 0}pre{white-space:pre-wrap;font-size:11px}</style>
-<div id="out">取得中…</div>
+<!-- SheetDoc CMS v1.5 -->
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SheetDoc CMS</title>
+<style>
+/* ===== テーマ（CONFIG の theme で切り替え。変数のセットだけが変わり、仕組みは共通） ===== */
+:root{
+  --accent:#2e4a73;        /* アクセントカラー（藍） */
+  --accent-ink:#ffffff;    /* アクセント色の上に乗る文字色 */
+  --ink:#22201d;           /* 文字色 */
+  --muted:#6d675c;         /* 補足テキスト色 */
+  --line:#e2ddd2;          /* 罫線色 */
+  --paper:#faf8f4;         /* 背景色 */
+  --card:#ffffff;          /* カード背景 */
+  --header-bg:#ffffff;     /* ヘッダー背景 */
+  --th-bg:#f3efe5;         /* 表の見出し背景 */
+  --today-bg:#fdf3d3;      /* 本日ハイライト背景 */
+  --badge-bg:#2e4a73;      /* バッジ背景（アクセントと同色に統一） */
+  --badge-ink:#ffffff;     /* バッジ文字色 */
+  --radius:10px;
+}
+[data-theme="dark"]{
+  --accent:#ffb340;
+  --accent-ink:#241a05;
+  --ink:#ece9e2;
+  --muted:#a9b2ba;
+  --line:#343a41;
+  --paper:#131518;
+  --card:#1d2025;
+  --header-bg:#191c20;
+  --th-bg:#2a2e35;
+  --today-bg:#3a3010;
+  --badge-bg:#ffb340;
+  --badge-ink:#241a05;
+}
+[data-theme="wa"]{
+  --accent:#a63d2d;
+  --accent-ink:#ffffff;
+  --ink:#2e2a24;
+  --muted:#7c7260;
+  --line:#ddd2ba;
+  --paper:#f6f1e6;
+  --card:#fffdf7;
+  --header-bg:#fffaf0;
+  --th-bg:#efe6cf;
+  --today-bg:#f5ead2;
+  --badge-bg:#a63d2d;
+  --badge-ink:#ffffff;
+  --radius:3px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:16px;line-height:1.75}
+header{background:var(--header-bg);border-bottom:1px solid var(--line);padding:30px max(18px,calc((100% - 960px)/2)) 26px}
+header .site-title{font-size:clamp(26px,5vw,38px);font-weight:900;margin:0;line-height:1.3;letter-spacing:.02em}
+header .site-title::after{content:'';display:block;width:52px;height:4px;background:var(--accent);border-radius:2px;margin-top:12px}
+header .site-sub{color:var(--muted);font-size:14px;margin-top:6px}
+main{max-width:960px;margin:26px auto;padding:0 14px 48px;display:grid;gap:24px}
+.block{background:var(--card);border-radius:var(--radius);padding:22px 24px;box-shadow:0 1px 3px rgba(30,27,20,.06)}
+.block>h2{font-size:19px;margin:0 0 14px;color:var(--ink);font-weight:800;line-height:1.4;border-left:5px solid var(--accent);padding-left:11px}
+.block .loading{color:var(--muted);font-size:14px}
+/* ドキュメント取り込み部（Google側のスタイルはJSでこの中だけに閉じ込めます） */
+.gdoc{overflow-x:auto}
+.gdoc .doc-content{padding:0!important;max-width:none!important}
+.gdoc img{max-width:100%;height:auto}
+[data-theme="dark"] .gdoc, [data-theme="dark"] .gdoc p, [data-theme="dark"] .gdoc span, [data-theme="dark"] .gdoc li, [data-theme="dark"] .gdoc td, [data-theme="dark"] .gdoc th,
+[data-theme="dark"] .gdoc h1, [data-theme="dark"] .gdoc h2, [data-theme="dark"] .gdoc h3, [data-theme="dark"] .gdoc h4, [data-theme="dark"] .gdoc h5, [data-theme="dark"] .gdoc h6 { color: #ece9e2 !important; }
+[data-theme="dark"] .gdoc a { color: #ffd08a !important; text-decoration: underline; }
+/* 和テーマ：見出しだけ明朝にする */
+[data-theme="wa"] header .site-title,
+[data-theme="wa"] .block>h2,
+[data-theme="wa"] .hero-title{font-family:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho",serif;letter-spacing:.06em;font-weight:700}
+
+/* 表ブロック（列が多い表はカード内で横スクロール） */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.sheet{border-collapse:collapse;width:100%;font-size:15px}
+table.sheet th,table.sheet td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+table.sheet th{background:var(--th-bg);font-weight:800}
+/* リストブロック */
+.list-item{padding:10px 2px;border-bottom:1px solid var(--line)}
+.list-item:last-child{border-bottom:0}
+.list-item .li-title{font-weight:800}
+.list-item .li-body{font-size:14px;color:var(--muted);margin-top:3px;white-space:pre-wrap;line-height:1.7}
+/* メニューブロック（点線リーダー＋価格右寄せ） */
+.menu-item{display:flex;align-items:baseline;gap:8px;padding:7px 2px}
+.menu-item .m-name{font-weight:700}
+.menu-item .m-dots{flex:1;border-bottom:2px dotted var(--line);transform:translateY(-3px)}
+.menu-item .m-price{font-weight:800;color:var(--accent);white-space:nowrap}
+.menu-desc{font-size:13px;color:var(--muted);padding:0 2px 8px}
+/* 営業時間ブロック */
+.hours-row{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px;border-bottom:1px solid var(--line);font-size:15px}
+.hours-row:last-child{border-bottom:0}
+.hours-row .h-day{font-weight:800;min-width:3.2em}
+.hours-row .h-note{color:var(--muted);font-size:13px;margin-left:auto;text-align:right}
+.hours-row.today{background:var(--today-bg);border-radius:6px}
+/* 営業カレンダー */
+.cal-month{margin-bottom:18px}
+.cal-month:last-of-type{margin-bottom:6px}
+.cal-title{font-weight:900;font-size:16px;margin:4px 2px 8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-dow{text-align:center;font-size:12px;font-weight:800;color:var(--muted);padding:2px 0}
+.cal-dow.sun{color:#b91c1c}.cal-dow.sat{color:#1d4ed8}
+.cal-cell{min-height:52px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:14px;font-weight:700;background:var(--card)}
+.cal-cell.empty{border:0;background:none}
+.cal-cell.sun .cal-d{color:#b91c1c}.cal-cell.sat .cal-d{color:#1d4ed8}
+.cal-cell.today{background:var(--today-bg);outline:2px solid var(--accent);outline-offset:-2px}
+.cal-cell.closed{background:var(--th-bg);color:var(--muted)}
+.cal-cell .cal-mark{display:block;font-size:11px;font-weight:800;margin-top:2px;line-height:1.35}
+.cal-cell.closed .cal-mark{color:#b91c1c}
+.cal-cell.special .cal-mark{color:var(--accent)}
+.cal-legend{font-size:13px;color:var(--muted);margin-top:8px}
+@media(max-width:560px){.cal-cell{min-height:44px;font-size:13px;padding:3px 4px}.cal-cell .cal-mark{font-size:10px}}
+
+.h-badge{background:var(--badge-bg);color:var(--badge-ink);font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+/* ギャラリーブロック */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gallery figure{margin:0}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}
+.gallery figcaption{font-size:13px;color:var(--muted);margin-top:4px;text-align:center}
+/* 地図ブロック */
+.map-frame{width:100%;height:320px;border:0;border-radius:8px}
+.map-address{font-size:15px;margin-top:8px}
+.map-note{font-size:13px;color:var(--muted)}
+/* 緊急バナー（ドキュメント連動。空なら出ない） */
+.alert-block{background:#b91c1c;color:#fff;border-radius:var(--radius);padding:16px 20px;font-weight:700}
+.alert-block .gdoc,.alert-block .gdoc *{color:#fff!important}
+/* リンクボタンブロック */
+.link-btns{display:flex;gap:10px;flex-wrap:wrap}
+
+/* リンクボタン：狭い画面では縦積みにして回り込みやすく */
+.link-btn{overflow-wrap:anywhere}
+@media (max-width:560px){.link-btns{flex-direction:column;align-items:stretch}.link-btn{text-align:center}}
+
+.link-btn{display:inline-block;padding:11px 22px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:15px;text-decoration:none}
+.link-btn:hover{opacity:.88}
+/* ===== 映画サイト向け ===== */
+/* ヒーロー（ポスター＋タイトル） */
+.hero-block{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.hero-img{width:min(300px,80%);border-radius:6px;box-shadow:0 2px 10px rgba(30,27,20,.18)}
+.hero-catch{color:var(--accent);font-weight:800}
+.hero-title{font-size:clamp(28px,6vw,44px);font-weight:900;line-height:1.25}
+.hero-date{font-weight:800;margin-top:6px}
+.hero-badge{display:inline-block;background:var(--badge-bg);color:var(--badge-ink);font-weight:800;border-radius:8px;padding:4px 14px;margin-top:10px;font-size:13px}
+@media(min-width:700px){.hero-block{flex-direction:row;text-align:left}.hero-img{width:260px;flex-shrink:0}}
+/* 予告編（クリックで読み込む） */
+.yt-facade{position:relative;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;cursor:pointer}
+.yt-facade img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
+.yt-facade iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:48px;background:#ff0000;border-radius:12px}
+.yt-play:after{content:'';position:absolute;top:50%;left:50%;transform:translate(-40%,-50%);border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent}
+/* 上映情報 */
+.scr-row{display:flex;flex-wrap:wrap;gap:4px 14px;padding:9px 8px;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}
+.scr-row.today{background:var(--today-bg);border-radius:6px}
+.scr-date{font-weight:800;color:var(--accent);min-width:8.5em;font-variant-numeric:tabular-nums}
+.scr-venue{font-weight:700}
+.scr-note{color:var(--muted);font-size:12px;margin-left:auto;text-align:right}
+.scr-none{color:var(--muted);font-size:14px;padding:6px 2px}
+/* キャスト＆スタッフ */
+.credit-item{padding:10px 2px;border-bottom:1px solid var(--line)}
+.credit-item:last-child{border-bottom:0}
+.cr-name{font-size:17px;font-weight:900}
+.cr-role{color:var(--accent);font-weight:700;font-size:13px;margin-left:10px}
+.cr-profile{font-size:14px;color:var(--muted);margin-top:3px;white-space:pre-wrap;line-height:1.7}
+/* 推薦コメント */
+.quote-item{margin:0 0 14px;padding:16px 18px;background:var(--th-bg);border-left:4px solid var(--accent);border-radius:0 10px 10px 0}
+.quote-item:last-child{margin-bottom:0}
+.quote-item p{margin:0;font-size:15px;font-weight:700}
+.quote-item cite{display:block;margin-top:6px;font-style:normal;font-size:13px;color:var(--muted);text-align:right}
+/* ライブハウスのイベント日程 */
+.evt-row{display:flex;gap:14px;padding:12px 8px;border-bottom:1px solid var(--line)}
+.evt-row:last-child{border-bottom:0}
+.evt-row.today{background:var(--today-bg);border-radius:6px}
+.evt-date{font-weight:900;color:var(--accent);min-width:7.5em;font-size:14px;font-variant-numeric:tabular-nums}
+.evt-title{font-weight:900;font-size:16px}
+.evt-acts{font-size:14px;margin-top:2px}
+.evt-meta{font-size:13px;color:var(--muted);margin-top:3px}
+.evt-note{font-size:13px;color:var(--muted);margin-top:2px}
+.evt-month{font-weight:900;font-size:15px;margin:18px 8px 2px}
+.evt-tail[hidden]{display:none}
+.evt-more-btn{display:block;margin:14px auto 6px;padding:9px 28px;border-radius:10px;border:1.5px solid var(--accent);background:none;color:var(--accent);font-weight:800;font-size:14px;cursor:pointer}
+.evt-link-btn{display:inline-block;margin-top:9px;padding:8px 20px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:14px;text-decoration:none}
+
+.scr-row{font-size:15px}
+.scr-time{font-weight:800}
+.scr-note{font-size:13px}
+.scr-row .evt-link-btn{margin-top:2px;padding:5px 14px;font-size:13px}
+
+
+
+.evt-archive-btn{margin-top:22px}
+.evt-archive{margin-top:4px}
+
+
+/* スケジュール：読みやすさ調整（特に時間と料金を大きく太く） */
+.evt-row{padding:15px 8px}
+.evt-date{font-size:15px;line-height:1.45}
+.evt-title{font-size:17px;line-height:1.45}
+.evt-acts{font-size:15px;line-height:1.55;margin-top:3px}
+.evt-time{font-size:15px;font-weight:800;color:var(--ink);margin-top:6px}
+.evt-price{font-size:16px;font-weight:900;color:var(--accent);margin-top:2px}
+.evt-note{font-size:13px;line-height:1.55;margin-top:4px}
+.evt-month{font-size:16px}
+@media (max-width:560px){.evt-row{flex-direction:column;gap:3px}.evt-date{min-width:0}}
+
+/* ===== 街フェス向け ===== */
+/* 複数会場タイムテーブル */
+.fest-daytabs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.fest-daytab{padding:9px 20px;border-radius:999px;border:1.5px solid var(--accent);background:none;color:var(--accent);font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
+.fest-daytab.active{background:var(--accent);color:var(--accent-ink)}
+.fest-daypanel[hidden]{display:none}
+.fest-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
+.fest-tab{padding:8px 18px;border-radius:999px;border:1.5px solid var(--accent);background:none;color:var(--accent);font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.fest-tab.active{background:var(--accent);color:var(--accent-ink)}
+.tab-live{background:#b91c1c;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:7px;vertical-align:1px}
+.tab-live[hidden]{display:none}
+.fest-panel[hidden]{display:none}
+.fest-row{display:flex;gap:14px;padding:11px 8px;border-bottom:1px solid var(--line);align-items:baseline}
+.fest-row:last-child{border-bottom:0}
+.fest-row.now{background:var(--today-bg);border-radius:6px}
+.fest-time{font-weight:800;font-size:15px;min-width:8.4em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fest-act{font-weight:900;font-size:17px;line-height:1.45}
+.fest-note{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.55}
+.now-badge{background:#b91c1c;color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:2px}
+.now-badge[hidden]{display:none}
+.fest-row .evt-link-btn{margin-top:6px;padding:5px 14px;font-size:13px}
+@media (max-width:560px){.fest-row{flex-direction:column;gap:2px}.fest-time{min-width:0}}
+/* 出演者紹介カード */
+.artist-card{display:flex;gap:16px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.artist-card:last-child{border-bottom:0}
+.artist-photo{width:120px;height:120px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.artist-name{font-size:18px;font-weight:900;line-height:1.4}
+.artist-catch{color:var(--accent);font-weight:800;font-size:13px;margin-top:1px}
+.artist-profile{font-size:14px;color:var(--muted);margin-top:4px;white-space:pre-wrap;line-height:1.7}
+.artist-stage{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.artist-chip{font-size:12px;font-weight:700;border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:1px 10px}
+.artist-link{margin-top:9px;padding:5px 14px;font-size:13px}
+@media (max-width:560px){.artist-card{flex-direction:column}.artist-photo{width:100%;height:180px}}
+
+/* ニュース */
+.news-item{display:flex;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.news-item:last-child{border-bottom:0}
+.news-date{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.news-item a{color:var(--ink);font-weight:700}
+footer{max-width:960px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font-size:13px}
+
+/* ヒーローイメージ（CONFIG.heroImage を設定すると、ページ最上部に大きく表示） */
+.hero-image{display:block;width:100%;height:auto;max-height:340px;object-fit:cover;border-radius:var(--radius);margin:0 auto 16px}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="site-title" id="siteTitle"></h1>
+  <div class="site-sub" id="siteSub"></div>
+</header>
+<main id="blocks"></main>
+<footer>Powered by SheetDoc CMS（Google Sheets / Google Docs 連携）</footer>
+
 <script>
-const base='https://docs.google.com/spreadsheets/d/e/2PACX-1vS2eG3HF-Rq3r1UfIgzdonH2dpViJpgN7iCyiRcw0puLEZcqQFGV-F39_3N_Q9dqn9zeV7HZ4NNvc-e';
-(async()=>{
-  const html=await (await fetch(base+'/pubhtml/sheet?headers=false&gid=0')).text();
-  const doc=new DOMParser().parseFromString(html,'text/html');
-  const src=doc.querySelector('img').src;
-  const out=document.getElementById('out'); out.innerHTML='';
-  const p=document.createElement('p'); p.textContent='use-credentials'; out.appendChild(p);
-  const img=document.createElement('img'); img.crossOrigin='use-credentials'; img.src=src; out.appendChild(img);
-  const pre=document.createElement('pre'); out.appendChild(pre);
-  try{
-    const r=await fetch(src,{credentials:'include'});
-    pre.textContent='fetch-cred: status='+r.status+' type='+r.headers.get('content-type');
-    if(r.ok){ const i2=document.createElement('img'); i2.src=URL.createObjectURL(await r.blob()); out.appendChild(i2); }
-  }catch(e){ pre.textContent='fetch-cred ERROR '+e; }
-  setTimeout(()=>{
-    pre.textContent+='\n'+[...document.images].map((i,n)=>n+': '+(i.complete&&i.naturalWidth?('OK '+i.naturalWidth+'x'+i.naturalHeight):'NG')).join('\n');
-  },4000);
-})();
+/* ================================================================
+   設定はここだけ。Google側で「ウェブに公開」したURLを貼ってください。
+   url が空のブロックは表示されません。ブロックは配列の順に並びます。
+   既存のHTMLページにブロックを差したい場合は、CONFIG の後にある
+   SHEETDOC_BLOCKS と「埋め込みモード」を使います（README参照）。
+   ================================================================ */
+const CONFIG = {
+  siteTitle: 'サイトタイトル',
+  siteSub: 'Googleスプレッドシート／ドキュメントで更新できる簡易CMS',
+theme: 'standard', // テーマ: 'standard' | 'dark' | 'wa'
+heroImage: '', // ヒーローイメージ（任意）：ページ最上部に大きく出す写真のURL。空なら出ない
+  blocks: [
+    { type: 'sheet-gallery', title: '写真（セル内写真ブリッジ）', url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS2eG3HF-Rq3r1UfIgzdonH2dpViJpgN7iCyiRcw0puLEZcqQFGV-F39_3N_Q9dqn9zeV7HZ4NNvc-e/pub?output=csv' },
+  ]
+};
+
+/* ================================================================
+   埋め込みモード用の対応表（任意）。
+   既存のHTMLページに <div data-sheetdoc="news"></div> のように書くと、
+   その場所にここで定義したブロックが表示されます。
+   新規に1枚ページを作る場合は、上の CONFIG.blocks だけでOKです。
+   プレースホルダと対応表の名前が食い違うと、そのブロックは表示されず
+   console に警告が出ます。
+   ================================================================ */
+const SHEETDOC_BLOCKS = {
+  // news:     { type: 'doc',          title: 'お知らせ',     url: '' },
+  // schedule: { type: 'sheet-events', title: 'スケジュール', url: '' },
+};
+
+/* ================= 以下、処理部分（通常は編集不要） ================= */
+
+document.documentElement.dataset.theme = CONFIG.theme || 'standard';
+document.getElementById('siteTitle').textContent = CONFIG.siteTitle;
+document.getElementById('siteSub').textContent = CONFIG.siteSub;
+if (CONFIG.heroImage) {
+  const hi = document.createElement('img');
+  hi.className = 'hero-image';
+  hi.src = toImageUrl(CONFIG.heroImage);
+  hi.alt = '';
+  document.querySelector('header').prepend(hi);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function parseCSV(text) {
+  // 引用符内のカンマ・改行にも対応する（紹介文など複数行のセルが壊れないように）
+  const src = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [], cell = '', quoted = false;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c === '"') {
+      if (quoted && src[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = !quoted;
+    } else if (c === ',' && !quoted) {
+      row.push(cell.trim()); cell = '';
+    } else if ((c === '\n' || c === '\r') && !quoted) {
+      if (c === '\r' && src[i + 1] === '\n') i++;
+      row.push(cell.trim()); rows.push(row); row = []; cell = '';
+    } else {
+      cell += c;
+    }
+  }
+  if (cell.length || row.length || src.length) { row.push(cell.trim()); rows.push(row); }
+  while (rows.length && rows[rows.length - 1].every(v => v === '')) rows.pop(); // 末尾の空行を除く
+  return rows;
+}
+
+// ドキュメント側のスタイルシートを、取り込み先ブロックの中だけに効くよう書き換える
+// （ブロックごとにスコープを分けるので、複数ドキュメントでもスタイルが衝突しません）
+function scopeCss(cssText, scope) {
+  const imports = [];
+  const css = cssText.replace(/@import[^;]+;/g, m => { imports.push(m); return ''; });
+  const rules = css.split('}').map(r => r.trim()).filter(Boolean).map(rule => {
+    const i = rule.indexOf('{');
+    if (i < 0) return '';
+    const selectors = rule.slice(0, i).split(',').map(s => s.trim())
+      .filter(s => s && !/^(html|body|:root)/.test(s));
+    if (!selectors.length) return '';
+    return selectors.map(s => scope + ' ' + s).join(',') + '{' + rule.slice(i + 1) + '}';
+  }).filter(Boolean).join('\n');
+  return imports.join('\n') + '\n' + rules;
+}
+
+// ドキュメント内の画像は Google 側の埋め込み制限で直接表示できないため、
+// fetch で取得し直して blob URL に差し替える
+async function fetchImageBlob(url, tries) {
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) { const b = await r.blob(); if (!b.type || b.type.indexOf('image/') === 0) return b; }
+    } catch (e) { /* 少し待って再試行する */ }
+    if (i < tries - 1) await new Promise(res => setTimeout(res, 600 * (i + 1)));
+  }
+  return null;
+}
+// ドキュメント本文中の「文字列のままのURL」をリンクにする（既にリンクになっている部分は触らない）
+function linkifyUrls(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue || !/https?:\/\//.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+      if (node.parentElement && node.parentElement.closest('a, script, style')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const targets = [];
+  while (walker.nextNode()) targets.push(walker.currentNode);
+  targets.forEach(node => {
+    const text = node.nodeValue;
+    const frag = document.createDocumentFragment();
+    const re = /https?:\/\/[^\s<>"'、。，．・「」『』【】〈〉（）！？]+/g;
+    let last = 0, m, linked = false;
+    while ((m = re.exec(text))) {
+      let url = m[0];
+      while (/[.,;:!?]$/.test(url)) url = url.slice(0, -1); // 文末の句読点はURLに含めない
+      if (url.endsWith(')') && !url.includes('(')) url = url.slice(0, -1);
+      if (!url) continue;
+      frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      const a = document.createElement('a');
+      a.href = url;
+      a.textContent = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      frag.appendChild(a);
+      last = m.index + url.length;
+      linked = true;
+    }
+    if (!linked) return;
+    frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  });
+}
+
+async function fixDocImages(div) {
+  const jobs = [];
+  div.querySelectorAll('img').forEach(img => {
+    const src = img.getAttribute('src') || '';
+    if (!/^https:\/\/docs\.google\.com\//.test(src)) return;
+    jobs.push((async () => {
+      const b = await fetchImageBlob(src, 3);
+      if (b) { img.src = URL.createObjectURL(b); return; }
+      setTimeout(async () => {
+        const retry = await fetchImageBlob(src, 2);
+        if (retry) img.src = URL.createObjectURL(retry);
+        else img.style.display = 'none'; // 取得できない画像は壊れたアイコンを残さない
+      }, 2500);
+    })());
+  });
+  await Promise.all(jobs);
+}
+
+async function renderDoc(block, section, index) {
+  if (!block.url) throw new Error('URL未設定');
+  let url = block.url;
+  if (/\/pub$/.test(url)) url += '?embedded=true';
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Doc取得エラー');
+  const parsed = new DOMParser().parseFromString(await res.text(), 'text/html');
+  const contents = parsed.querySelector('#contents') || parsed.querySelector('.doc-content');
+  if (!contents) throw new Error('Doc解析エラー');
+  if (!contents.textContent.trim()) throw new Error('内容なし'); // 空の文書は欄ごと出さない
+  const scopeClass = 'gdoc-' + index;
+  let css = '';
+  parsed.querySelectorAll('style').forEach(s => { css += s.textContent + '\n'; });
+  const styleEl = document.createElement('style');
+  styleEl.textContent = scopeCss(css, '.' + scopeClass);
+  document.head.appendChild(styleEl);
+  const div = document.createElement('div');
+  div.className = 'gdoc ' + scopeClass;
+  div.innerHTML = contents.innerHTML;
+  div.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+  fixDocImages(div);
+  linkifyUrls(div);
+  section.appendChild(div);
+}
+
+const _sheetRowsCache = {};
+// HTML公開（pubhtml）URLのシートを解析して行×列データにする。
+// CSVと違い、セル内に挿入した写真も画像URLとして取り出せる。
+// 写真のセルは、その画像URL文字列になる（sheet-gallery等でそのまま使える）。
+function parseSheetHtml(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const rows = [];
+  doc.querySelectorAll('tr').forEach(tr => {
+    const cells = [...tr.querySelectorAll('td')].map(td => {
+      const img = td.querySelector('img');
+      return img ? img.src : td.textContent.replace(/\u00a0/g, ' ').trim();
+    });
+    // 先頭は行番号のセルなので落とす
+    if (cells.length && /^\d+$/.test(cells[0])) cells.shift();
+    while (cells.length && cells[cells.length - 1] === '') cells.pop();
+    if (cells.some(c => c !== '')) rows.push(cells);
+  });
+  return rows;
+}
+async function fetchSheetRows(block) {
+  if (!block.url) throw new Error('URL未設定');
+  let url = block.url;
+  const isHtml = /\/pubhtml(\?|$)/.test(url);
+  if (isHtml) {
+    // 表本体だけを返す取得口に差し替える（gid指定があれば引き継ぐ）
+    const gid = (url.match(/[?&]gid=(\d+)/) || [])[1] || '0';
+    url = url.replace(/\/pubhtml.*$/, '/pubhtml/sheet?headers=false&gid=' + gid);
+  } else if (/\/pub$/.test(url)) url += '?output=csv';
+  // 同じシートを複数ブロックで共用するとき（sheet-fest と sheet-artists 等）は取得を1回にまとめる
+  if (!_sheetRowsCache[url]) {
+    _sheetRowsCache[url] = (async () => {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Sheet取得エラー');
+      const text = await res.text();
+      return isHtml ? parseSheetHtml(text) : parseCSV(text);
+    })();
+  }
+  return _sheetRowsCache[url];
+}
+
+async function renderSheetTable(block, section) {
+  const rows = await fetchSheetRows(block);
+  if (!rows.length) throw new Error('データなし');
+  const [head, ...body] = rows;
+  const html = '<div class="table-wrap"><table class="sheet"><thead><tr>' +
+    head.map(c => '<th>' + escapeHtml(c) + '</th>').join('') +
+    '</tr></thead><tbody>' +
+    body.map(r => '<tr>' + head.map((_, i) => '<td>' + escapeHtml(r[i] || '') + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table></div>';
+  section.insertAdjacentHTML('beforeend', html);
+}
+
+async function renderSheetList(block, section) {
+  const rows = await fetchSheetRows(block);
+  const items = rows.filter(r => r[0]);
+  if (!items.length) throw new Error('データなし');
+  section.insertAdjacentHTML('beforeend', items.map(r =>
+    '<div class="list-item"><div class="li-title">' + escapeHtml(r[0]) + '</div>' +
+    (r[1] ? '<div class="li-body">' + escapeHtml(r[1]) + '</div>' : '') + '</div>'
+  ).join(''));
+}
+
+/* ===== 店舗向けブロック ===== */
+
+// 先頭行が「品名」「価格」のような見出し行だった場合は自動で読み飛ばす
+// （編集する人が見出し行を足してしまっても壊れないようにするため）
+function dropHeader(rows, colWords) {
+  if (!rows.length) return rows;
+  const first = rows[0].map(c => (c || '').trim());
+  const looksHeader = colWords.some((words, i) => words.includes(first[i]));
+  return looksHeader ? rows.slice(1) : rows;
+}
+
+async function renderSheetMenu(block, section) {
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['品名', 'メニュー', '商品名', '名前'], ['価格', '料金', '値段']]).filter(r => r[0]);
+  if (!rows.length) throw new Error('データなし');
+  section.insertAdjacentHTML('beforeend', rows.map(r =>
+    '<div class="menu-item"><span class="m-name">' + escapeHtml(r[0]) + '</span>' +
+    '<span class="m-dots"></span><span class="m-price">' + escapeHtml(r[1] || '') + '</span></div>' +
+    (r[2] ? '<div class="menu-desc">' + escapeHtml(r[2]) + '</div>' : '')
+  ).join(''));
+}
+
+async function renderSheetHours(block, section) {
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['曜日'], ['営業時間', '時間']]).filter(r => r[0]);
+  if (!rows.length) throw new Error('データなし');
+  const today = ['日', '月', '火', '水', '木', '金', '土'][new Date().getDay()];
+  section.insertAdjacentHTML('beforeend', rows.map(r => {
+    const isToday = (r[0] || '').trim().charAt(0) === today;
+    return '<div class="hours-row' + (isToday ? ' today' : '') + '">' +
+      '<span class="h-day">' + escapeHtml(r[0]) + (isToday ? '<span class="h-badge">本日</span>' : '') + '</span>' +
+      '<span>' + escapeHtml(r[1] || '') + '</span>' +
+      (r[2] ? '<span class="h-note">' + escapeHtml(r[2]) + '</span>' : '') + '</div>';
+  }).join(''));
+}
+
+
+// 営業カレンダー：日付,状態,備考（見出し行なし）。
+// 状態は「休」「定休日」「臨時休業」「×」で休業、「短縮」「△」等は備考と一緒に表示。
+// 「毎週水曜,休」の行を書くと、その曜日を毎週休業として塗る（個別日付の行が優先）。
+async function renderSheetCalendar(block, section) {
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['日付'], ['状態', '営業', '区分']]).filter(r => r[0]);
+  if (!rows.length) throw new Error('データなし');
+  const weeklyClosed = new Set();
+  const byDate = {};
+  rows.forEach(r => {
+    const head = (r[0] || '').trim();
+    const wm = head.match(/^毎週\s*([日月火水木金土])曜/);
+    if (wm) { weeklyClosed.add('日月火水木金土'.indexOf(wm[1])); return; }
+    const d = parseDateCell(head);
+    if (!d) return;
+    byDate[d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()] =
+      { state: (r[1] || '').trim(), note: (r[2] || '').trim() };
+  });
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  // 表示する月：今月から、データのある月まで最大3か月
+  const months = [];
+  for (let i = 0; i < 3; i++) {
+    const base = new Date(today.getFullYear(), today.getMonth() + i, 1);
+    const hasData = Object.keys(byDate).some(k => {
+      const p = k.split('-'); return +p[0] === base.getFullYear() && +p[1] === base.getMonth() + 1;
+    });
+    if (i === 0 || hasData) months.push(base);
+  }
+  const isClosed = s => /休|×|✕|✖/.test(s);
+  let html = '';
+  months.forEach(base => {
+    const y = base.getFullYear(), mo = base.getMonth();
+    const last = new Date(y, mo + 1, 0).getDate();
+    html += '<div class="cal-month"><div class="cal-title">' + y + '年' + (mo + 1) + '月</div><div class="cal-grid">';
+    html += '日月火水木金土'.split('').map((w, i) =>
+      '<div class="cal-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>').join('');
+    for (let i = 0; i < base.getDay(); i++) html += '<div class="cal-cell empty"></div>';
+    for (let d = 1; d <= last; d++) {
+      const date = new Date(y, mo, d), dow = date.getDay();
+      const entry = byDate[y + '-' + (mo + 1) + '-' + d];
+      let cls = 'cal-cell' + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
+      if (date.getTime() === today.getTime()) cls += ' today';
+      let mark = '';
+      if (entry) {
+        if (isClosed(entry.state)) { cls += ' closed'; mark = entry.state || '休業'; }
+        else if (entry.state && !/^[○◯営業]+$/.test(entry.state)) { cls += ' special'; mark = entry.state; }
+        if (entry.note) mark = mark ? mark + ' ' + entry.note : entry.note;
+        if (mark && !cls.includes('closed') && !cls.includes('special')) cls += ' special';
+      } else if (weeklyClosed.has(dow)) {
+        cls += ' closed'; mark = '定休日';
+      }
+      html += '<div class="' + cls + '"><span class="cal-d">' + d + '</span>' +
+        (mark ? '<span class="cal-mark">' + escapeHtml(mark) + '</span>' : '') + '</div>';
+    }
+    html += '</div></div>';
+  });
+  if (weeklyClosed.size) {
+    html += '<div class="cal-legend">定休日：毎週' +
+      [...weeklyClosed].sort().map(i => '日月火水木金土'[i] + '曜').join('・') + '</div>';
+  }
+  section.insertAdjacentHTML('beforeend', html);
+}
+
+function toImageUrl(u) {
+  const m = String(u).match(/drive\.google\.com\/file\/d\/([^/]+)/) || String(u).match(/[?&]id=([\w-]{20,})/);
+  return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1000' : u;
+}
+
+async function renderSheetGallery(block, section) {
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['画像URL', 'URL', '画像', '写真'], ['キャプション', '説明', 'タイトル']]).filter(r => r[0]);
+  if (!rows.length) throw new Error('データなし');
+  section.insertAdjacentHTML('beforeend', '<div class="gallery">' + rows.map(r => {
+    // 写真が1列目でも2列目でもよい（セル内写真はURL文字列になって届く）
+    const isUrl = c => /^https?:\/\//.test(c || '');
+    const img = r.find(isUrl);
+    const cap = r.find(c => c && !isUrl(c)) || '';
+    if (!isUrl(img)) return '';
+    const src = toImageUrl(img);
+    const blob = /sheets-images-rt|googleusercontent/.test(src);
+    return '<figure><img ' + (blob ? 'data-blob-src="' + escapeHtml(src) + '"' : 'src="' + escapeHtml(src) + '"') +
+      ' alt="' + escapeHtml(cap) + '" loading="lazy">' +
+      (cap ? '<figcaption>' + escapeHtml(cap) + '</figcaption>' : '') + '</figure>';
+  }).join('') + '</div>');
+}
+
+async function renderMap(block, section) {
+  let address = block.address, note = block.note, embed = block.embed;
+  if (block.url) {
+    try {
+      const rows = await fetchSheetRows(block);
+      const kv = {};
+      rows.forEach(r => { if (r[0]) kv[r[0].trim()] = (r[1] || '').trim(); });
+      if (kv['住所']) address = kv['住所'];
+      if (kv['備考']) note = kv['備考'];
+      if (kv['埋め込みURL']) embed = kv['埋め込みURL'];
+    } catch (e) { /* シートが読めない場合は CONFIG の値で表示する */ }
+  }
+  if (embed) {
+    // 埋め込みURLをそのまま表示する（全会場にピンを打ったGoogleマイマップなど）
+    let openUrl = embed;
+    const mid = String(embed).match(/[?&]mid=([\w-]+)/);
+    if (mid) openUrl = 'https://www.google.com/maps/d/viewer?mid=' + mid[1];
+    section.insertAdjacentHTML('beforeend',
+      '<iframe class="map-frame" loading="lazy" src="' + escapeHtml(embed) + '"></iframe>' +
+      '<div class="map-address"><a href="' + escapeHtml(openUrl) + '" target="_blank" rel="noopener">大きな地図で開く</a></div>' +
+      (note ? '<div class="map-note">' + escapeHtml(note) + '</div>' : ''));
+    return;
+  }
+  if (!address) throw new Error('住所未設定');
+  section.insertAdjacentHTML('beforeend',
+    '<iframe class="map-frame" loading="lazy" src="https://www.google.com/maps?q=' +
+    encodeURIComponent(address) + '&output=embed"></iframe>' +
+    '<div class="map-address">' + escapeHtml(address) +
+    '（<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address) +
+    '" target="_blank" rel="noopener">Googleマップで開く</a>）</div>' +
+    (note ? '<div class="map-note">' + escapeHtml(note) + '</div>' : ''));
+}
+
+function renderLinks(block, section) {
+  if (!block.items || !block.items.length) throw new Error('リンク未設定');
+  section.insertAdjacentHTML('beforeend', '<div class="link-btns">' + block.items.map(it =>
+    '<a class="link-btn" href="' + escapeHtml(it.url) + '"' +
+    (/^https?:/.test(it.url) ? ' target="_blank" rel="noopener"' : '') + '>' + escapeHtml(it.label) + '</a>'
+  ).join('') + '</div>');
+}
+
+// リンク集（シート版）：1列目=ラベル、2列目=URL。表示は links と同じボタン
+async function renderSheetLinks(block, section) {
+  const rows = dropHeader(await fetchSheetRows(block), [['ラベル', '表示名', 'label', 'テキスト'], ['URL', 'url', 'リンク', 'アドレス']])
+    .filter(r => r[0] && r[1]);
+  if (!rows.length) throw new Error('データなし');
+  section.insertAdjacentHTML('beforeend', '<div class="link-btns">' + rows.map(r =>
+    '<a class="link-btn" href="' + escapeHtml(r[1].trim()) + '"' +
+    (/^https?:/.test(r[1].trim()) ? ' target="_blank" rel="noopener"' : '') + '>' + escapeHtml(r[0]) + '</a>'
+  ).join('') + '</div>');
+}
+
+/* ===== 映画サイト向けブロック ===== */
+
+// 日付セルの読み取り（2026/12/5、2026-12-05、12/5、2026年12月5日 に対応。全角数字可。存在しない日付は null）
+function parseDateCell(s) {
+  if (!s) return null;
+  const str = String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  let m = str.match(/(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})日?/);
+  let y, mo, d;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else {
+    m = str.match(/(\d{1,2})[\/\-.月](\d{1,2})日?/);
+    if (!m) return null;
+    y = new Date().getFullYear(); mo = +m[1]; d = +m[2];
+  }
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const date = new Date(y, mo - 1, d);
+  if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d) return null; // 2月30日などの存在しない日付を除外
+  return date;
+}
+
+// 時刻セルの読み取り（13:00、13：00、13時、13時30分 に対応。読めなければ null）。戻り値は 0時からの分数
+function parseTimeCell(s) {
+  if (!s) return null;
+  const str = String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  const m = str.match(/(\d{1,2})[:：時](\d{2})?/);
+  if (!m) return null;
+  const h = +m[1], min = m[2] ? +m[2] : 0;
+  if (h > 24 || min > 59 || (h === 24 && min !== 0)) return null;
+  return h * 60 + min;
+}
+
+function fmtTime(min) {
+  return Math.floor(min / 60) + ':' + String(min % 60).padStart(2, '0');
+}
+
+function renderHero(block, section) {
+  if (!block.image && !block.title) throw new Error('ヒーロー未設定');
+  let badge = '';
+  const d = parseDateCell(block.date);
+  if (d) {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const diff = Math.round((d - today) / 86400000);
+    if (diff > 0) badge = '<span class="hero-badge">公開まであと' + diff + '日</span>';
+    else if (diff === 0) badge = '<span class="hero-badge">本日公開！</span>';
+  }
+  section.innerHTML =
+    (block.image ? '<img class="hero-img" src="' + escapeHtml(toImageUrl(block.image)) + '" alt="">' : '') +
+    '<div class="hero-text">' +
+    (block.catch ? '<div class="hero-catch">' + escapeHtml(block.catch) + '</div>' : '') +
+    '<div class="hero-title">' + escapeHtml(block.title || '') + '</div>' +
+    (block.dateLabel ? '<div class="hero-date">' + escapeHtml(block.dateLabel) + '</div>' : '') +
+    badge + '</div>';
+}
+
+function renderYoutube(block, section) {
+  const src = String(block.videoId || block.url || '');
+  const m = src.match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{6,})/);
+  const id = m ? m[1] : src.trim();
+  if (!id) throw new Error('動画ID未設定');
+  const div = document.createElement('div');
+  div.className = 'yt-facade';
+  div.innerHTML = '<img src="https://i.ytimg.com/vi/' + escapeHtml(id) + '/hqdefault.jpg" alt="予告編"><span class="yt-play"></span>';
+  div.addEventListener('click', () => {
+    div.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + escapeHtml(id) +
+      '?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  });
+  section.appendChild(div);
+}
+
+async function renderSheetScreenings(block, section) {
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['日付', '上映日'], ['劇場', '会場', '上映館']]).filter(r => r[0]);
+  if (!rows.length) throw new Error('データなし');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const all = rows.map(r => ({ r, d: parseDateCell(r[0]) }));
+  const items = all.filter(x => !x.d || x.d >= today) // 日付が読めない行は告知として残す
+    .sort((a, b) => (a.d ? a.d.getTime() : Infinity) - (b.d ? b.d.getTime() : Infinity)); // 日付なし行は末尾
+  const past = all.filter(x => x.d && x.d < today)
+    .sort((a, b) => b.d.getTime() - a.d.getTime()); // 過去分は新しい順
+  const W = ['日', '月', '火', '水', '木', '金', '土'];
+  const rowHtml = ({ r, d }) => {
+    const isToday = d && d.getTime() === today.getTime();
+    const dateText = d ? (d.getMonth() + 1) + '月' + d.getDate() + '日（' + W[d.getDay()] + '）' : r[0];
+    return '<div class="scr-row' + (isToday ? ' today' : '') + '">' +
+      '<span class="scr-date">' + escapeHtml(dateText) + (isToday ? '<span class="h-badge">本日</span>' : '') + '</span>' +
+      '<span class="scr-venue">' + escapeHtml(r[1] || '') + '</span>' +
+      '<span class="scr-time">' + escapeHtml(r[2] || '') + '</span>' +
+      (r[3] ? '<span class="scr-note">' + escapeHtml(r[3]) + '</span>' : '') +
+      (r[4] && /^https?:\/\//.test(r[4].trim()) ? '<a class="evt-link-btn" href="' + escapeHtml(r[4].trim()) + '" target="_blank" rel="noopener">詳しく見る</a>' : '') + '</div>';
+  };
+  const monthLabel = d => d ? d.getFullYear() + '年' + (d.getMonth() + 1) + '月' : '日付未定';
+  const groupedHtml = list => {
+    let html = '', last = null;
+    list.forEach(x => {
+      const label = monthLabel(x.d);
+      if (label !== last) { html += '<div class="evt-month">' + label + '</div>'; last = label; }
+      html += rowHtml(x);
+    });
+    return html;
+  };
+  let html = '';
+  if (items.length) {
+    const INITIAL = 10; // 最初に表示する件数（残りは「もっと見る」で開く）
+    const head = items.slice(0, INITIAL), tail = items.slice(INITIAL);
+    html += groupedHtml(head);
+    if (tail.length) {
+      html += '<div class="evt-tail" hidden>' + groupedHtml(tail) + '</div>' +
+        '<button type="button" class="evt-more-btn">もっと見る（残り' + tail.length + '件）</button>';
+    }
+  } else if (past.length) {
+    html += '<div class="scr-none">現在予定されている上映はありません。</div>';
+  } else {
+    html += '<div class="scr-none">上映は終了しました。新しい上映情報は決まり次第お知らせします。</div>';
+  }
+  if (past.length) {
+    const PAST_INITIAL = 20; // 過去分は最初に20件、残りは「もっと見る」で遡る
+    const pHead = past.slice(0, PAST_INITIAL), pTail = past.slice(PAST_INITIAL);
+    html += '<button type="button" class="evt-more-btn evt-archive-btn">過去の上映を見る（全' + past.length + '件）</button>' +
+      '<div class="evt-archive" hidden>' + groupedHtml(pHead);
+    if (pTail.length) {
+      html += '<div class="evt-tail" hidden>' + groupedHtml(pTail) + '</div>' +
+        '<button type="button" class="evt-more-btn">もっと見る（残り' + pTail.length + '件）</button>';
+    }
+    html += '</div>';
+  }
+  section.insertAdjacentHTML('beforeend', html);
+  section.querySelectorAll('.evt-more-btn').forEach(btn => {
+    if (btn.classList.contains('evt-archive-btn')) {
+      btn.addEventListener('click', () => {
+        const box = btn.nextElementSibling;
+        box.hidden = !box.hidden;
+        btn.textContent = box.hidden ? '過去の上映を見る（全' + past.length + '件）' : '過去の上映を閉じる';
+      });
+    } else {
+      btn.addEventListener('click', () => {
+        btn.previousElementSibling.hidden = false;
+        btn.remove();
+      });
+    }
+  });
+}
+
+async function renderSheetCredits(block, section) {
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['名前', '氏名'], ['役名', '担当', '役職']]).filter(r => r[0]);
+  if (!rows.length) throw new Error('データなし');
+  section.insertAdjacentHTML('beforeend', rows.map(r =>
+    '<div class="credit-item"><div><span class="cr-name">' + escapeHtml(r[0]) + '</span>' +
+    (r[1] ? '<span class="cr-role">' + escapeHtml(r[1]) + '</span>' : '') + '</div>' +
+    (r[2] ? '<div class="cr-profile">' + escapeHtml(r[2]) + '</div>' : '') + '</div>'
+  ).join(''));
+}
+
+async function renderSheetQuotes(block, section) {
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['推薦文', 'コメント', 'ひと言'], ['推薦者', '名前', '氏名']]).filter(r => r[0]);
+  if (!rows.length) throw new Error('データなし');
+  section.insertAdjacentHTML('beforeend', rows.map(r =>
+    '<blockquote class="quote-item"><p>' + escapeHtml(r[0]) + '</p>' +
+    (r[1] ? '<cite>' + escapeHtml(r[1]) + (r[2] ? '（' + escapeHtml(r[2]) + '）' : '') + '</cite>' : '') + '</blockquote>'
+  ).join(''));
+}
+
+async function renderSheetNews(block, section) {
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['日付'], ['見出し', 'タイトル', 'お知らせ']]).filter(r => r[1]);
+  if (!rows.length) throw new Error('データなし');
+  const items = rows.map(r => ({ r, d: parseDateCell(r[0]) }))
+    .sort((a, b) => (b.d || 0) - (a.d || 0)); // 新しい順
+  const rowHtml = ({ r, d }) => {
+    const dateText = d ? d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') : (r[0] || '');
+    const head = escapeHtml(r[1]);
+    return '<div class="news-item"><span class="news-date">' + escapeHtml(dateText) + '</span><span>' +
+      (r[2] ? '<a href="' + escapeHtml(r[2]) + '" target="_blank" rel="noopener">' + head + '</a>' : head) +
+      '</span></div>';
+  };
+  const monthLabel = d => d ? d.getFullYear() + '年' + (d.getMonth() + 1) + '月' : '日付なし';
+  const groupedHtml = list => {
+    let html = '', last = null;
+    list.forEach(x => {
+      const label = monthLabel(x.d);
+      if (label !== last) { html += '<div class="evt-month">' + label + '</div>'; last = label; }
+      html += rowHtml(x);
+    });
+    return html;
+  };
+  const INITIAL = 10; // 最初に表示する件数（残りは「もっと見る」で開く）
+  const head = items.slice(0, INITIAL), tail = items.slice(INITIAL);
+  let html = groupedHtml(head);
+  if (tail.length) {
+    html += '<div class="evt-tail" hidden>' + groupedHtml(tail) + '</div>' +
+      '<button type="button" class="evt-more-btn">もっと見る（残り' + tail.length + '件）</button>';
+  }
+  section.insertAdjacentHTML('beforeend', html);
+  const btn = section.querySelector('.evt-more-btn');
+  if (btn) btn.addEventListener('click', () => {
+    section.querySelector('.evt-tail').hidden = false;
+    btn.remove();
+  });
+}
+
+// 緊急バナー：ドキュメントに書けば表示され、空にすれば消える（操作はお知らせと全く同じ）
+async function renderAlert(block, section, index) {
+  if (!block.url) throw new Error('URL未設定');
+  let url = block.url;
+  if (/\/pub$/.test(url)) url += '?embedded=true';
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Doc取得エラー');
+  const parsed = new DOMParser().parseFromString(await res.text(), 'text/html');
+  const contents = parsed.querySelector('#contents') || parsed.querySelector('.doc-content');
+  if (!contents) throw new Error('Doc解析エラー');
+  if (!contents.textContent.trim()) throw new Error('内容なし');
+  const scopeClass = 'gdoc-alert-' + index;
+  let css = '';
+  parsed.querySelectorAll('style').forEach(s => { css += s.textContent + '\n'; });
+  const styleEl = document.createElement('style');
+  styleEl.textContent = scopeCss(css, '.' + scopeClass);
+  document.head.appendChild(styleEl);
+  const div = document.createElement('div');
+  div.className = 'gdoc ' + scopeClass;
+  div.innerHTML = contents.innerHTML;
+  div.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+  fixDocImages(div);
+  linkifyUrls(div);
+  section.appendChild(div);
+}
+
+async function renderSheetEvents(block, section) {
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['日付', '開催日', '日時'], ['イベント名', 'タイトル', 'ライブ名', 'イベント']]).filter(r => r[0] || r[1]);
+  if (!rows.length) throw new Error('データなし');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const all = rows.map(r => ({ r, d: parseDateCell(r[0]) }));
+  const items = all.filter(x => !x.d || x.d >= today) // 終わったライブは予定欄には出さない
+    .sort((a, b) => (a.d ? a.d.getTime() : Infinity) - (b.d ? b.d.getTime() : Infinity));
+  const past = all.filter(x => x.d && x.d < today)
+    .sort((a, b) => b.d.getTime() - a.d.getTime()); // 過去分は新しい順に並べる
+  const W = ['日', '月', '火', '水', '木', '金', '土'];
+  const rowHtml = ({ r, d }, isPast) => {
+    const isToday = d && d.getTime() === today.getTime();
+    const dateText = d ? (d.getMonth() + 1) + '月' + d.getDate() + '日（' + W[d.getDay()] + '）' : r[0];
+    return '<div class="evt-row' + (isToday ? ' today' : '') + '">' +
+      '<div class="evt-date">' + escapeHtml(dateText) + (isToday ? '<span class="h-badge">本日</span>' : '') + '</div>' +
+      '<div class="evt-body"><div class="evt-title">' + escapeHtml(r[1] || '') + '</div>' +
+      (r[2] ? '<div class="evt-acts">' + escapeHtml(r[2]) + '</div>' : '') +
+      (r[3] ? '<div class="evt-time">' + escapeHtml(r[3]) + '</div>' : '') +
+      (r[4] ? '<div class="evt-price">' + escapeHtml(r[4]) + '</div>' : '') +
+      (r[5] ? '<div class="evt-note">' + escapeHtml(r[5]) + '</div>' : '') +
+      (r[6] && /^https?:\/\//.test(r[6].trim()) ? '<a class="evt-link-btn" href="' + escapeHtml(r[6].trim()) + '" target="_blank" rel="noopener">詳しく見る</a>' : '') + '</div></div>';
+  };
+  const monthLabel = d => d ? d.getFullYear() + '年' + (d.getMonth() + 1) + '月' : '日付未定';
+  const groupedHtml = (list, isPast) => {
+    let html = '', last = null;
+    list.forEach(x => {
+      const label = monthLabel(x.d);
+      if (label !== last) { html += '<div class="evt-month">' + label + '</div>'; last = label; }
+      html += rowHtml(x, isPast);
+    });
+    return html;
+  };
+  const INITIAL = 10; // 最初に表示する件数（残りは「もっと見る」で開く）
+  let html = '';
+  if (items.length) {
+    const head = items.slice(0, INITIAL), tail = items.slice(INITIAL);
+    html += groupedHtml(head);
+    if (tail.length) {
+      html += '<div class="evt-tail" hidden>' + groupedHtml(tail) + '</div>' +
+        '<button type="button" class="evt-more-btn">もっと見る（残り' + tail.length + '件）</button>';
+    }
+  } else {
+    html += '<div class="scr-none">現在予定されているライブはありません。決まり次第お知らせします。</div>';
+  }
+  if (past.length) {
+    const PAST_INITIAL = 20; // 過去分は最初に20件、残りは「もっと見る」で遡る
+    const pHead = past.slice(0, PAST_INITIAL), pTail = past.slice(PAST_INITIAL);
+    html += '<button type="button" class="evt-more-btn evt-archive-btn">過去のライブを見る（全' + past.length + '件）</button>' +
+      '<div class="evt-archive" hidden>' + groupedHtml(pHead, true);
+    if (pTail.length) {
+      html += '<div class="evt-tail" hidden>' + groupedHtml(pTail, true) + '</div>' +
+        '<button type="button" class="evt-more-btn">もっと見る（残り' + pTail.length + '件）</button>';
+    }
+    html += '</div>';
+  }
+  section.insertAdjacentHTML('beforeend', html);
+  section.querySelectorAll('.evt-more-btn').forEach(btn => {
+    if (btn.classList.contains('evt-archive-btn')) {
+      btn.addEventListener('click', () => {
+        const box = btn.nextElementSibling;
+        box.hidden = !box.hidden;
+        btn.textContent = box.hidden ? '過去のライブを見る（全' + past.length + '件）' : '過去のライブを閉じる';
+      });
+    } else {
+      btn.addEventListener('click', () => {
+        btn.previousElementSibling.hidden = false;
+        btn.remove();
+      });
+    }
+  });
+}
+
+/* ===== 街フェス向けブロック ===== */
+
+// 複数会場タイムテーブル：日付→会場の順に並べ、当日は「出演中」を1分ごとに判定し直す
+async function renderSheetFest(block, section) {
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['日付', '開催日', '日時'], ['会場', 'ステージ', '場所']]).filter(r => r[4]);
+  if (!rows.length) throw new Error('データなし');
+  // 会場の表示順はシートに最初に登場した順（メイン会場を先に書く想定）
+  const venueRank = {};
+  rows.forEach(r => { const v = (r[1] || '').trim(); if (v && !(v in venueRank)) venueRank[v] = Object.keys(venueRank).length; });
+  const venueOf = r => (r[1] || '').trim();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const W = ['日', '月', '火', '水', '木', '金', '土'];
+  const dateKey = d => d ? d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() : '';
+  const items = rows.map(r => ({ r, d: parseDateCell(r[0]), start: parseTimeCell(r[2]), end: parseTimeCell(r[3]) }));
+  // 開催日ごとにグループ化（日付の読めない行は最後の「日付未定」へ）
+  const groups = [];
+  items.forEach(x => {
+    const k = dateKey(x.d);
+    let g = groups.find(g => g.key === k);
+    if (!g) { g = { key: k, d: x.d, items: [] }; groups.push(g); }
+    g.items.push(x);
+  });
+  groups.sort((a, b) => (a.d ? a.d.getTime() : Infinity) - (b.d ? b.d.getTime() : Infinity));
+  const dayLabel = g => g.d ? (g.d.getMonth() + 1) + '月' + g.d.getDate() + '日（' + W[g.d.getDay()] + '）' : '日付未定';
+  // 出演者カード（sheet-artists）の番号は、シートに最初に登場した順で両ブロック共通
+  const nameIdx = {};
+  rows.forEach(r => { const n = (r[4] || '').trim(); if (n && !(n in nameIdx)) nameIdx[n] = Object.keys(nameIdx).length + 1; });
+  const rowHtml = x => {
+    const timeText = x.start != null ? fmtTime(x.start) + (x.end != null ? '〜' + fmtTime(x.end) : '') : (x.r[2] || '');
+    let url = (x.r[9] || '').trim();
+    if (!/^https?:\/\//.test(url) && !url.startsWith('#')) url = '#artist-' + (nameIdx[(x.r[4] || '').trim()] || 1); // リンクが空なら出演者カードへ
+    const isAnchor = url.startsWith('#');
+    return '<div class="fest-row" data-date="' + dateKey(x.d) + '" data-start="' + (x.start == null ? '' : x.start) + '" data-end="' + (x.end == null ? '' : x.end) + '">' +
+      '<div class="fest-time">' + escapeHtml(timeText) + '</div>' +
+      '<div class="fest-body"><div class="fest-act">' + escapeHtml(x.r[4]) + '<span class="now-badge" hidden>出演中</span></div>' +
+      (x.r[8] ? '<div class="fest-note">' + escapeHtml(x.r[8]) + '</div>' : '') +
+      '<a class="evt-link-btn" href="' + escapeHtml(url) + '"' + (isAnchor ? '' : ' target="_blank" rel="noopener"') + '>詳しく見る</a>' +
+      '</div></div>';
+  };
+  let html = '';
+  if (groups.length > 1) {
+    html += '<div class="fest-daytabs">' + groups.map((g, i) => {
+      const isToday = g.d && g.d.getTime() === today.getTime();
+      return '<button type="button" class="fest-daytab" data-day="' + i + '">' + escapeHtml(dayLabel(g)) + (isToday ? '<span class="h-badge">本日</span>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  groups.forEach(g => {
+    const venues = Object.keys(venueRank).filter(v => g.items.some(x => venueOf(x.r) === v))
+      .sort((a, b) => venueRank[a] - venueRank[b]);
+    if (g.items.some(x => !venueOf(x.r))) venues.push(''); // 会場が空の行は「その他」タブへ
+    const sorted = g.items.slice().sort((a, b) =>
+      (venueRank[venueOf(a.r)] ?? 99) - (venueRank[venueOf(b.r)] ?? 99) ||
+      (a.start == null ? 9999 : a.start) - (b.start == null ? 9999 : b.start));
+    html += '<div class="fest-daypanel" data-date="' + g.key + '" hidden>';
+    html += '<div class="fest-tabs">' + venues.map((v, i) =>
+      '<button type="button" class="fest-tab" data-venue="' + i + '">' + escapeHtml(v === '' ? 'その他' : v) +
+      '<span class="tab-live" hidden>出演中</span></button>').join('') + '</div>';
+    venues.forEach((v, vi) => {
+      html += '<div class="fest-panel" data-venue="' + vi + '" hidden>';
+      sorted.filter(x => venueOf(x.r) === v).forEach(x => { html += rowHtml(x); });
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  section.insertAdjacentHTML('beforeend', html);
+  const dayPanels = [...section.querySelectorAll('.fest-daypanel')];
+  const updateNow = () => {
+    const now = new Date();
+    const key = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    section.querySelectorAll('.fest-row').forEach(row => {
+      const start = row.dataset.start === '' ? null : +row.dataset.start;
+      const end = row.dataset.end === '' ? null : +row.dataset.end;
+      const on = row.dataset.date === key && start != null && nowMin >= start && nowMin < (end != null ? end : start + 60);
+      row.classList.toggle('now', on);
+      const badge = row.querySelector('.now-badge');
+      if (badge) badge.hidden = !on;
+    });
+    dayPanels.forEach(dp => {
+      const tabs = [...dp.querySelectorAll('.fest-tab')];
+      const panels = [...dp.querySelectorAll('.fest-panel')];
+      panels.forEach((p, i) => {
+        const ind = tabs[i] && tabs[i].querySelector('.tab-live');
+        if (ind) ind.hidden = !p.querySelector('.fest-row.now');
+      });
+    });
+  };
+  dayPanels.forEach(dp => {
+    const tabs = [...dp.querySelectorAll('.fest-tab')];
+    const panels = [...dp.querySelectorAll('.fest-panel')];
+    const activate = i => {
+      tabs.forEach((t, j) => t.classList.toggle('active', j === i));
+      panels.forEach((p, j) => { p.hidden = j !== i; });
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => activate(i)));
+    dp._activateVenue = activate;
+  });
+  updateNow();
+  // 初期表示の会場は「出演中」のある会場（番組表が今日の曜日を開くのと同じ考え方）
+  dayPanels.forEach(dp => {
+    const panels = [...dp.querySelectorAll('.fest-panel')];
+    const liveIdx = panels.findIndex(p => p.querySelector('.fest-row.now'));
+    dp._activateVenue(liveIdx >= 0 ? liveIdx : 0);
+  });
+  // 開催日タブ（1日だけの開催ならタブは出さない）
+  const dayTabs = [...section.querySelectorAll('.fest-daytab')];
+  if (dayTabs.length) {
+    const activateDay = i => {
+      dayTabs.forEach((t, j) => t.classList.toggle('active', j === i));
+      dayPanels.forEach((p, j) => { p.hidden = j !== i; });
+    };
+    dayTabs.forEach((t, i) => t.addEventListener('click', () => activateDay(i)));
+    const todayKey = dateKey(new Date());
+    const ti = dayPanels.findIndex(p => p.dataset.date === todayKey);
+    activateDay(ti >= 0 ? ti : 0);
+  } else if (dayPanels.length) {
+    dayPanels[0].hidden = false;
+  }
+  setInterval(updateNow, 60000); // 1分ごとに「出演中」を判定し直す
+}
+
+// 出演者紹介：写真付きカード。タイムテーブルのURL列から #artist-1 のようにリンクできる
+async function renderSheetArtists(block, section) {
+  // sheet-fest と同じシート（日付,会場,開始,終了,出演者,写真URL,キャッチ,紹介文,備考,リンク）を読む。
+  // 出演者ごとに1枚のカードにまとめ、紹介は最初の行のものを使い、出演枠はすべてチップで並べる。
+  const rows = dropHeader(await fetchSheetRows(block),
+    [['日付', '開催日', '日時'], ['会場', 'ステージ', '場所']]).filter(r => r[4]);
+  if (!rows.length) throw new Error('データなし');
+  const W = ['日', '月', '火', '水', '木', '金', '土'];
+  const order = [];
+  const byName = {};
+  rows.forEach(r => {
+    const name = (r[4] || '').trim();
+    if (!byName[name]) { byName[name] = []; order.push(name); }
+    byName[name].push(r);
+  });
+  const first = (rs, i) => { for (const r of rs) { const v = (r[i] || '').trim(); if (v) return v; } return ''; };
+  section.insertAdjacentHTML('beforeend', order.map((name, i) => {
+    const rs = byName[name];
+    const photo = first(rs, 5), catchText = first(rs, 6), profile = first(rs, 7), link = first(rs, 9);
+    const chips = rs.map(r => {
+      const d = parseDateCell(r[0]);
+      const start = parseTimeCell(r[2]), end = parseTimeCell(r[3]);
+      const dateText = d ? (d.getMonth() + 1) + '月' + d.getDate() + '日（' + W[d.getDay()] + '）' : (r[0] || '').trim();
+      const timeText = start != null ? fmtTime(start) + (end != null ? '〜' + fmtTime(end) : '') : (r[2] || '').trim();
+      return '<span class="artist-chip">' + escapeHtml([dateText, (r[1] || '').trim(), timeText].filter(Boolean).join(' ')) + '</span>';
+    }).join('');
+    return '<div class="artist-card" id="artist-' + (i + 1) + '">' +
+      (photo ? '<img class="artist-photo" src="' + escapeHtml(toImageUrl(photo)) + '" alt="' + escapeHtml(name) + '" loading="lazy">' : '') +
+      '<div class="artist-body"><div class="artist-name">' + escapeHtml(name) + '</div>' +
+      (catchText ? '<div class="artist-catch">' + escapeHtml(catchText) + '</div>' : '') +
+      (profile ? '<div class="artist-profile">' + escapeHtml(profile) + '</div>' : '') +
+      '<div class="artist-stage">' + chips + '</div>' +
+      (/^https?:\/\//.test(link) ? '<a class="evt-link-btn artist-link" href="' + escapeHtml(link) + '" target="_blank" rel="noopener">リンク</a>' : '') +
+      '</div></div>';
+  }).join(''));
+}
+
+const RENDERERS = {
+  'doc': renderDoc, 'alert': renderAlert, 'sheet-table': renderSheetTable, 'sheet-list': renderSheetList,
+  'sheet-menu': renderSheetMenu, 'sheet-hours': renderSheetHours, 'sheet-calendar': renderSheetCalendar, 'sheet-gallery': renderSheetGallery,
+  'map': renderMap, 'links': renderLinks, 'sheet-links': renderSheetLinks,
+  'hero': renderHero, 'youtube': renderYoutube,
+  'sheet-screenings': renderSheetScreenings, 'sheet-credits': renderSheetCredits,
+  'sheet-quotes': renderSheetQuotes, 'sheet-news': renderSheetNews,
+  'sheet-events': renderSheetEvents,
+  'sheet-fest': renderSheetFest, 'sheet-artists': renderSheetArtists
+};
+
+function makeSection(block) {
+  const section = document.createElement('section');
+  if (block.type === 'hero') {
+    section.className = 'hero-block'; // ヒーローはカード見出しなしで大きく出す
+  } else if (block.type === 'alert') {
+    section.className = 'alert-block'; // 緊急バナーも見出しなし
+  } else {
+    section.className = 'block';
+    section.innerHTML = '<h2>' + escapeHtml(block.title || '') + '</h2><div class="loading">読み込み中...</div>';
+  }
+  return section;
+}
+
+async function mountBlock(block, section, index) {
+  try {
+    await RENDERERS[block.type](block, section, index);
+    section.querySelector('.loading')?.remove();
+    // Google側の画像（セル内写真など）は直接表示が制限されるため、取得してから表示する
+    section.querySelectorAll('img[data-blob-src]').forEach(async img => {
+      try {
+        const r = await fetch(img.dataset.blobSrc);
+        if (r.ok) img.src = URL.createObjectURL(await r.blob());
+      } catch (e) { /* 表示できない場合はaltのみ */ }
+    });
+  } catch (err) {
+    console.error('ブロック読み込みエラー:', block.title || block.type, err);
+    section.remove(); // 取得に失敗したブロックは表示しない
+  }
+}
+
+async function loadBlocks() {
+  const main = document.getElementById('blocks');
+  if (!main || !CONFIG.blocks) return;
+  for (let i = 0; i < CONFIG.blocks.length; i++) {
+    const block = CONFIG.blocks[i];
+    if (!RENDERERS[block.type]) continue;
+    const section = makeSection(block);
+    main.appendChild(section);
+    await mountBlock(block, section, i);
+  }
+}
+
+/* 埋め込みモード：ページ内の <div data-sheetdoc="名前"></div> を探し、
+   SHEETDOC_BLOCKS の定義をその場所に描く。既存ページへの後付け用。
+   配列モードと同時に使ってもよい（両方あるページでは両方動く）。 */
+async function loadEmbedded() {
+  const holders = document.querySelectorAll('[data-sheetdoc]');
+  for (let i = 0; i < holders.length; i++) {
+    const el = holders[i];
+    const name = el.getAttribute('data-sheetdoc');
+    const block = (typeof SHEETDOC_BLOCKS !== 'undefined') ? SHEETDOC_BLOCKS[name] : null;
+    if (!block) {
+      console.warn('[SheetDoc] 対応表に定義がないプレースホルダです: ' + name);
+      continue;
+    }
+    if (!RENDERERS[block.type]) {
+      console.warn('[SheetDoc] 未知のブロックタイプです: ' + name + ' (' + block.type + ')');
+      continue;
+    }
+    const section = makeSection(block);
+    el.replaceWith(section);
+    await mountBlock(block, section, 100 + i); // doc系のスタイル適用範囲が配列モードと重ならないよう番号をずらす
+  }
+}
+
+loadBlocks();
+loadEmbedded();
+
 </script>
+</body>
+</html>
