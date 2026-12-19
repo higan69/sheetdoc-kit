@@ -1,22 +1,16 @@
-<style>body{font-family:sans-serif;padding:12px}img{max-width:160px;display:block}pre{white-space:pre-wrap;font-size:11px}</style>
+<style>body{font-family:sans-serif;padding:12px}pre{white-space:pre-wrap;font-size:11px}</style>
 <div id="out">取得中…</div>
 <script>
 const base='https://docs.google.com/spreadsheets/d/e/2PACX-1vS2eG3HF-Rq3r1UfIgzdonH2dpViJpgN7iCyiRcw0puLEZcqQFGV-F39_3N_Q9dqn9zeV7HZ4NNvc-e/pubhtml';
-async function probe(label,url){
-  try{
-    const html=await (await fetch(url)).text();
-    const doc=new DOMParser().parseFromString(html,'text/html');
-    return label+': len='+html.length+' tr='+doc.querySelectorAll('tr').length+
-      ' img='+doc.querySelectorAll('img').length+' iframe='+doc.querySelectorAll('iframe').length+
-      '\n  imgsrc=' + [...doc.querySelectorAll('img')].map(i=>i.src.slice(0,120)).join(' | ') +
-      '\n  head=' + html.slice(0,300).replace(/\s+/g,' ');
-  }catch(e){return label+': ERROR '+e;}
-}
 (async()=>{
-  const res=[];
-  res.push(await probe('pubhtml',base));
-  res.push(await probe('single',base+'?gid=0&single=true'));
-  res.push(await probe('widget',base+'?gid=0&single=true&widget=true&headers=false'));
-  document.getElementById('out').innerHTML='<pre>'+res.join('\n\n')+'</pre>';
+  const html=await (await fetch(base+'?gid=0&single=true')).text();
+  const keys=['たまん','googleusercontent','<table','waffle','docs.google.com/spreadsheets','img','SheetDoc'];
+  let out='len='+html.length+'\n';
+  for(const k of keys){
+    const i=html.indexOf(k);
+    out+=k+': '+(i<0?'なし':i+' …'+html.slice(Math.max(0,i-80),i+200).replace(/\s+/g,' '))+'\n\n';
+  }
+  document.getElementById('out').innerHTML='<pre></pre>';
+  document.querySelector('pre').textContent=out;
 })();
 </script>
