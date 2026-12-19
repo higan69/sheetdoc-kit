@@ -1,15 +1,22 @@
 <style>body{font-family:sans-serif;padding:12px}img{max-width:160px;display:block}pre{white-space:pre-wrap;font-size:11px}</style>
 <div id="out">取得中…</div>
 <script>
-const url='https://docs.google.com/spreadsheets/d/e/2PACX-1vS2eG3HF-Rq3r1UfIgzdonH2dpViJpgN7iCyiRcw0puLEZcqQFGV-F39_3N_Q9dqn9zeV7HZ4NNvc-e/pubhtml';
-fetch(url).then(r=>r.text()).then(html=>{
-  const doc=new DOMParser().parseFromString(html,'text/html');
-  const rows=[...doc.querySelectorAll('tr')].map(tr=>[...tr.querySelectorAll('td,th')].map(td=>{
-    const img=td.querySelector('img');
-    return img?('[写真] '+img.src):td.textContent.trim();
-  }));
-  const imgs=[...doc.querySelectorAll('img')].map(i=>i.src);
-  document.getElementById('out').innerHTML='<h3>解析結果</h3><pre>'+JSON.stringify(rows,null,1)+'</pre>'+
-    imgs.map(s=>'<img src="'+s+'">').join('');
-}).catch(e=>{document.getElementById('out').textContent='エラー: '+e;});
+const base='https://docs.google.com/spreadsheets/d/e/2PACX-1vS2eG3HF-Rq3r1UfIgzdonH2dpViJpgN7iCyiRcw0puLEZcqQFGV-F39_3N_Q9dqn9zeV7HZ4NNvc-e/pubhtml';
+async function probe(label,url){
+  try{
+    const html=await (await fetch(url)).text();
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    return label+': len='+html.length+' tr='+doc.querySelectorAll('tr').length+
+      ' img='+doc.querySelectorAll('img').length+' iframe='+doc.querySelectorAll('iframe').length+
+      '\n  imgsrc=' + [...doc.querySelectorAll('img')].map(i=>i.src.slice(0,120)).join(' | ') +
+      '\n  head=' + html.slice(0,300).replace(/\s+/g,' ');
+  }catch(e){return label+': ERROR '+e;}
+}
+(async()=>{
+  const res=[];
+  res.push(await probe('pubhtml',base));
+  res.push(await probe('single',base+'?gid=0&single=true'));
+  res.push(await probe('widget',base+'?gid=0&single=true&widget=true&headers=false'));
+  document.getElementById('out').innerHTML='<pre>'+res.join('\n\n')+'</pre>';
+})();
 </script>
