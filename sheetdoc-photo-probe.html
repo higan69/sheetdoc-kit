@@ -7,21 +7,14 @@ const base='https://docs.google.com/spreadsheets/d/e/2PACX-1vS2eG3HF-Rq3r1UfIgzd
   const doc=new DOMParser().parseFromString(html,'text/html');
   const src=doc.querySelector('img').src;
   const out=document.getElementById('out'); out.innerHTML='';
-  const variants=[
-    ['direct',src,''],
-    ['no-referrer',src,'no-referrer'],
-    ['w800',src+'=w800','no-referrer'],
-    ['authuser',src+'?authuser=0','no-referrer'],
-  ];
-  for(const [label,url,pol] of variants){
-    const p=document.createElement('p'); p.textContent=label; out.appendChild(p);
-    const img=document.createElement('img'); if(pol)img.referrerPolicy=pol; img.src=url; out.appendChild(img);
-  }
+  const p=document.createElement('p'); p.textContent='use-credentials'; out.appendChild(p);
+  const img=document.createElement('img'); img.crossOrigin='use-credentials'; img.src=src; out.appendChild(img);
   const pre=document.createElement('pre'); out.appendChild(pre);
   try{
-    const r=await fetch(src);
-    pre.textContent='fetch: status='+r.status+' type='+r.headers.get('content-type')+' acao='+r.headers.get('access-control-allow-origin');
-  }catch(e){ pre.textContent='fetch ERROR '+e; }
+    const r=await fetch(src,{credentials:'include'});
+    pre.textContent='fetch-cred: status='+r.status+' type='+r.headers.get('content-type');
+    if(r.ok){ const i2=document.createElement('img'); i2.src=URL.createObjectURL(await r.blob()); out.appendChild(i2); }
+  }catch(e){ pre.textContent='fetch-cred ERROR '+e; }
   setTimeout(()=>{
     pre.textContent+='\n'+[...document.images].map((i,n)=>n+': '+(i.complete&&i.naturalWidth?('OK '+i.naturalWidth+'x'+i.naturalHeight):'NG')).join('\n');
   },4000);
