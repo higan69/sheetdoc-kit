@@ -613,7 +613,10 @@ async function renderSheetGallery(block, section) {
     const img = isUrl(r[0]) ? r[0] : r[1];
     const cap = isUrl(r[0]) ? (r[1] || '') : (r[0] || '');
     if (!isUrl(img)) return '';
-    return '<figure><img src="' + escapeHtml(toImageUrl(img)) + '" alt="' + escapeHtml(cap) + '" loading="lazy">' +
+    const src = toImageUrl(img);
+    const blob = /sheets-images-rt|googleusercontent/.test(src);
+    return '<figure><img ' + (blob ? 'data-blob-src="' + escapeHtml(src) + '"' : 'src="' + escapeHtml(src) + '"') +
+      ' alt="' + escapeHtml(cap) + '" loading="lazy">' +
       (cap ? '<figcaption>' + escapeHtml(cap) + '</figcaption>' : '') + '</figure>';
   }).join('') + '</div>');
 }
@@ -1157,6 +1160,13 @@ async function mountBlock(block, section, index) {
   try {
     await RENDERERS[block.type](block, section, index);
     section.querySelector('.loading')?.remove();
+    // Google側の画像（セル内写真など）は直接表示が制限されるため、取得してから表示する
+    section.querySelectorAll('img[data-blob-src]').forEach(async img => {
+      try {
+        const r = await fetch(img.dataset.blobSrc);
+        if (r.ok) img.src = URL.createObjectURL(await r.blob());
+      } catch (e) { /* 表示できない場合はaltのみ */ }
+    });
   } catch (err) {
     console.error('ブロック読み込みエラー:', block.title || block.type, err);
     section.remove(); // 取得に失敗したブロックは表示しない
