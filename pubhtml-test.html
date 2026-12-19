@@ -1,16 +1,18 @@
 <style>body{font-family:sans-serif;padding:12px}pre{white-space:pre-wrap;font-size:11px}</style>
 <div id="out">取得中…</div>
 <script>
-const base='https://docs.google.com/spreadsheets/d/e/2PACX-1vS2eG3HF-Rq3r1UfIgzdonH2dpViJpgN7iCyiRcw0puLEZcqQFGV-F39_3N_Q9dqn9zeV7HZ4NNvc-e/pubhtml';
+const base='https://docs.google.com/spreadsheets/d/e/2PACX-1vS2eG3HF-Rq3r1UfIgzdonH2dpViJpgN7iCyiRcw0puLEZcqQFGV-F39_3N_Q9dqn9zeV7HZ4NNvc-e';
+async function probe(label,url){
+  try{
+    const t=await (await fetch(url)).text();
+    return label+': len='+t.length+'\n'+t.slice(0,1200);
+  }catch(e){return label+': ERROR '+e;}
+}
 (async()=>{
-  const html=await (await fetch(base+'?gid=0&single=true')).text();
-  const keys=['たまん','googleusercontent','<table','waffle','docs.google.com/spreadsheets','img','SheetDoc'];
-  let out='len='+html.length+'\n';
-  for(const k of keys){
-    const i=html.indexOf(k);
-    out+=k+': '+(i<0?'なし':i+' …'+html.slice(Math.max(0,i-80),i+200).replace(/\s+/g,' '))+'\n\n';
-  }
+  const res=[];
+  res.push(await probe('gviz',base+'/gviz/tq?tqx=out:json'));
+  res.push(await probe('csv',base+'/pub?output=csv'));
   document.getElementById('out').innerHTML='<pre></pre>';
-  document.querySelector('pre').textContent=out;
+  document.querySelector('pre').textContent=res.join('\n\n---\n\n');
 })();
 </script>
